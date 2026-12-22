@@ -10,6 +10,6 @@
     <!-- The Unity script needs UnityEngine; it is here to read and copy, not to build. -->
     <Compile Remove="Unity\**" />
     <None Include="Unity\**" />
-    <ProjectReference Include="..\..\sdk\csharp\PackagedIntelligence\PackagedIntelligence.csproj" />
+    <ProjectReference Include="..\..\sdk\csharp\PAI\PAI.csproj" />
   </ItemGroup>
 </Project>

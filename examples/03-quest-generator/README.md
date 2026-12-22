@@ -24,5 +24,5 @@ game controls.
 
 - A schema guarantees shape, not sense. Check combinations your game cannot handle (for example "deliver" a
   quest item to the NPC who gives the quest).
-- Raise `max_tokens` if objects are large; a cut-off reply raises `PIError` instead of returning broken JSON.
+- Raise `max_tokens` if objects are large; a cut-off reply raises `PAIError` instead of returning broken JSON.
 - Long enums (hundreds of items) work but make the prompt bigger. Filter to what is relevant first.

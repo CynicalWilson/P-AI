@@ -1,6 +1,6 @@
 # Notes for Claude working in this repo
 
-PackagedIntelligence ships Gemma 4 E2B inside apps: `pi-host` (Go, `host/`) supervises a pinned llama-server;
+P-AI ships Gemma 4 E2B inside apps: `pai-host` (Go, `host/`) supervises a pinned llama-server;
 SDKs in `sdk/python` and `sdk/csharp`; docs in `docs/`. Read `docs/concepts.md` first.
 
 - Keep both SDKs feature-identical. A change to one (especially `dates.py` / `Dates.cs`) goes into the other,
@@ -9,7 +9,7 @@ SDKs in `sdk/python` and `sdk/csharp`; docs in `docs/`. Read `docs/concepts.md` 
 - Use `127.0.0.1`, never `localhost` (IPv6 stall on Windows).
 - Model weaknesses are handled in code, not prompts: dates (grounding), exact formats (schemas), trick questions
   (`answer()` evidence check), arithmetic (do it in code). See `docs/prompting-gemma.md`.
-- Tests: `python -m unittest discover tests`, then `python tests/e2e.py --bundle dist/pi` on Windows (+ `--keep
-  --backend vulkan|cpu`), and `dotnet run --project sdk/csharp/Demo -- dist/pi`.
+- Tests: `python -m unittest discover tests`, then `python tests/e2e.py --bundle dist/pai` on Windows (+ `--keep
+  --backend vulkan|cpu`), and `dotnet run --project sdk/csharp/Demo -- dist/pai`.
 - When building an app on this package, start from `docs/quickstart-*.md` and prefer `choose()`/`json()` over
   free-text parsing.

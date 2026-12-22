@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace PackagedIntelligence
+namespace PAI
 {
     /// <summary>
     /// Date grounding: resolves relative dates ("Friday", "in 3 days", "übermorgen") in code before the

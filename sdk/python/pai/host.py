@@ -1,4 +1,4 @@
-"""Finding, installing and starting the shared host (pi-host)."""
+"""Finding, installing and starting the shared host (pai-host)."""
 import json
 import os
 import subprocess
@@ -8,17 +8,17 @@ from pathlib import Path
 
 from .errors import HostUnavailable
 
-EXE = "pi-host.exe" if os.name == "nt" else "pi-host"
+EXE = "pai-host.exe" if os.name == "nt" else "pai-host"
 
 
 def home() -> Path:
-    """The shared store: PI_HOME, else %LOCALAPPDATA%\\PackagedIntelligence (Windows)."""
-    if os.environ.get("PI_HOME"):
-        return Path(os.environ["PI_HOME"])
+    """The shared store: PAI_HOME, else %LOCALAPPDATA%\\P-AI (Windows)."""
+    if os.environ.get("PAI_HOME"):
+        return Path(os.environ["PAI_HOME"])
     if os.name == "nt" and os.environ.get("LOCALAPPDATA"):
-        return Path(os.environ["LOCALAPPDATA"]) / "PackagedIntelligence"
+        return Path(os.environ["LOCALAPPDATA"]) / "P-AI"
     base = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
-    return Path(base) / "PackagedIntelligence"
+    return Path(base) / "P-AI"
 
 
 def read_host_file():
@@ -42,12 +42,12 @@ _opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
 def default_bundle_dir():
-    """PI_BUNDLE, else a 'pi' folder next to the running program, if present."""
-    if os.environ.get("PI_BUNDLE"):
-        return Path(os.environ["PI_BUNDLE"])
+    """PAI_BUNDLE, else a 'pai' folder next to the running program, if present."""
+    if os.environ.get("PAI_BUNDLE"):
+        return Path(os.environ["PAI_BUNDLE"])
     for base in (Path(sys.argv[0]).resolve().parent, Path(sys.executable).resolve().parent):
-        if (base / "pi" / "package.json").exists():
-            return base / "pi"
+        if (base / "pai" / "package.json").exists():
+            return base / "pai"
     return None
 
 
@@ -65,8 +65,8 @@ def ensure(app_id=None, bundle_dir=None, timeout=180, fetch=False) -> dict:
     exe = next((c for c in candidates if c.exists()), None)
     if exe is None:
         raise HostUnavailable(
-            "pi-host not found. Ship the 'pi' bundle with your app and pass bundle_dir=, "
-            "or install PackagedIntelligence once with 'pi-host install --bundle <dir>'.")
+            "pai-host not found. Ship the 'pai' bundle with your app and pass bundle_dir=, "
+            "or install P-AI once with 'pai-host install --bundle <dir>'.")
     cmd = [str(exe), "ensure", "--timeout", str(int(timeout))]
     if bundle is not None:
         cmd += ["--bundle", str(bundle)]
@@ -79,7 +79,7 @@ def ensure(app_id=None, bundle_dir=None, timeout=180, fetch=False) -> dict:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 600 if fetch else timeout + 60,
                            creationflags=flags)
     except subprocess.TimeoutExpired:
-        raise HostUnavailable("pi-host ensure timed out")
+        raise HostUnavailable("pai-host ensure timed out")
     if r.returncode != 0:
-        raise HostUnavailable((r.stderr or r.stdout).strip() or f"pi-host exited with {r.returncode}")
+        raise HostUnavailable((r.stderr or r.stdout).strip() or f"pai-host exited with {r.returncode}")
     return json.loads(r.stdout)

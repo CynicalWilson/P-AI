@@ -1,6 +1,6 @@
-# pi-host reference
+# pai-host reference
 
-`pi-host.exe` is a 6.5 MB Go program with no dependencies. Apps normally only call `ensure` through the SDK.
+`pai-host.exe` is a 6.5 MB Go program with no dependencies. Apps normally only call `ensure` through the SDK.
 
 ## Commands
 
@@ -12,7 +12,7 @@
 | `serve` | Run the host in the foreground. Started by `ensure`; useful for debugging. |
 | `status [--show-token]` | Print host.json and whether it answers. The access token is hidden unless you pass `--show-token`. It only grants access to the local model server for this Windows user, but don't paste it into bug reports. |
 | `stop` | Stop the host and the model server. |
-| `doctor [--bundle DIR] [--verify]` | Show the store, models, runtimes, GPUs with free memory, the backend that would be chosen and the exact llama-server command line. With `--bundle`, also check that bundle (pi-host, runtimes, model files and sizes; `--verify` checks the sha256 of each model, reading 3.4 GB) and, if nothing is installed yet, list GPUs with the bundle's runtime. |
+| `doctor [--bundle DIR] [--verify]` | Show the store, models, runtimes, GPUs with free memory, the backend that would be chosen and the exact llama-server command line. With `--bundle`, also check that bundle (pai-host, runtimes, model files and sizes; `--verify` checks the sha256 of each model, reading 3.4 GB) and, if nothing is installed yet, list GPUs with the bundle's runtime. |
 | `uninstall --app ID [--purge]` | Unregister an app; with `--purge`, delete models and runtime when no app is left. |
 | `version` | Print the version. |
 
@@ -20,9 +20,9 @@
 
 | Variable | Effect |
 | --- | --- |
-| `PI_HOME` | Location of the shared store (default `%LOCALAPPDATA%\PackagedIntelligence`). |
-| `PI_BACKEND` | `auto` (default), `cuda`, `vulkan` or `cpu`. A forced GPU backend skips the free-memory check. |
-| `PI_BUNDLE` | Used by the SDKs as the default bundle folder. |
+| `PAI_HOME` | Location of the shared store (default `%LOCALAPPDATA%\P-AI`). |
+| `PAI_BACKEND` | `auto` (default), `cuda`, `vulkan` or `cpu`. A forced GPU backend skips the free-memory check. |
+| `PAI_BUNDLE` | Used by the SDKs as the default bundle folder. |
 
 ## package.json
 

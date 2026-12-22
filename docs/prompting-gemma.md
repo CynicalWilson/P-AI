@@ -135,7 +135,7 @@ Rules worth knowing:
   the weekend, in the evening, around Easter, numeric dates like 12/05, and anything not in the table.
 - Any calendar works, including historical or fictional ones: `ground_dates("tomorrow", now=date(1847, 3, 14))`
   gives 1847-03-15. Pass your world's date as `today=` (Python) / `ChatOptions.Now` (C#), or switch grounding off.
-- `pi.find_dates(text)` / `Dates.Find(text, now)` return what was recognised, so your app can show or check it.
+- `pai.find_dates(text)` / `Dates.Find(text, now)` return what was recognised, so your app can show or check it.
 
 ### Numbers
 

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-namespace PackagedIntelligence
+namespace PAI
 {
     /// <summary>
     /// Tiny dependency-free JSON reader/writer so the SDK works in Unity and any .NET without packages.

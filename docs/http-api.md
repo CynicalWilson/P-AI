@@ -5,10 +5,10 @@ HTTP with JSON. This page is everything an SDK does, so you can do it yourself i
 
 ## 1. Find or start the host
 
-Run `pi-host ensure` and read its JSON from standard output:
+Run `pai-host ensure` and read its JSON from standard output:
 
 ```
-pi\pi-host.exe ensure --bundle "C:\Games\MyGame\pi" --app my-game
+pai\pai-host.exe ensure --bundle "C:\Games\MyGame\pai" --app my-game
 ```
 
 ```json
@@ -37,8 +37,8 @@ Run it with no console window (`CREATE_NO_WINDOW`) and allow up to `--timeout` s
 time on the very first run.
 
 **Fast path.** If you do not need to install or register anything, read
-`%LOCALAPPDATA%\PackagedIntelligence\host.json` directly and check `GET {base_url}/health`. If either fails,
-fall back to `pi-host ensure`.
+`%LOCALAPPDATA%\P-AI\host.json` directly and check `GET {base_url}/health`. If either fails,
+fall back to `pai-host ensure`.
 
 **Reconnect.** If a request fails to connect, the host may have restarted on a new port. Run `ensure` again
 (it returns at once if the host is healthy) and retry once.
@@ -109,7 +109,7 @@ The full list is in llama.cpp's server documentation for build b12844.
 ### curl (PowerShell)
 
 ```powershell
-$h = & .\pi\pi-host.exe ensure --bundle .\pi --app curl-test | ConvertFrom-Json
+$h = & .\pai\pai-host.exe ensure --bundle .\pai --app curl-test | ConvertFrom-Json
 $body = @{ messages = @(@{ role = "user"; content = "Say hello in five words." }); max_tokens = 20;
            chat_template_kwargs = @{ enable_thinking = $false } } | ConvertTo-Json -Depth 5
 Invoke-RestMethod "$($h.base_url)/v1/chat/completions" -Method Post -Body $body -ContentType "application/json" `
@@ -118,17 +118,17 @@ Invoke-RestMethod "$($h.base_url)/v1/chat/completions" -Method Post -Body $body 
 
 ### C++ (Windows)
 
-Run `pi-host ensure` with `CreateProcessW` (pipe stdout, `CREATE_NO_WINDOW`), parse the JSON with your JSON
+Run `pai-host ensure` with `CreateProcessW` (pipe stdout, `CREATE_NO_WINDOW`), parse the JSON with your JSON
 library, then POST with WinHTTP, libcurl or cpr. Any HTTP client works; nothing here is Windows-specific
-except launching `pi-host.exe`.
+except launching `pai-host.exe`.
 
 ### Unreal Engine (sketch, not yet tested in a project)
 
 ```cpp
 // Build.cs: PublicDependencyModuleNames.AddRange(new[] { "HTTP", "Json", "JsonUtilities" });
 FString Out, Err; int32 Code = -1;
-FString Exe = FPaths::ProjectDir() / TEXT("pi/pi-host.exe");
-FString Args = FString::Printf(TEXT("ensure --bundle \"%s\" --app my-game"), *(FPaths::ProjectDir() / TEXT("pi")));
+FString Exe = FPaths::ProjectDir() / TEXT("pai/pai-host.exe");
+FString Args = FString::Printf(TEXT("ensure --bundle \"%s\" --app my-game"), *(FPaths::ProjectDir() / TEXT("pai")));
 FPlatformProcess::ExecProcess(*Exe, *Args, &Code, &Out, &Err);   // call from a background thread
 TSharedPtr<FJsonObject> Host; FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Out), Host);
 
@@ -142,14 +142,14 @@ Req->OnProcessRequestComplete().BindLambda([](FHttpRequestPtr, FHttpResponsePtr 
 Req->ProcessRequest();
 ```
 
-Package the `pi` folder as a non-asset directory (Project Settings → Packaging → "Additional Non-Asset
+Package the `pai` folder as a non-asset directory (Project Settings → Packaging → "Additional Non-Asset
 Directories to Copy") so it ships next to the game.
 
 ### Godot 4 (GDScript, sketch)
 
 ```gdscript
 var out := []
-OS.execute(ProjectSettings.globalize_path("res://pi/pi-host.exe"), ["ensure", "--bundle", ProjectSettings.globalize_path("res://pi"), "--app", "my-game"], out)
+OS.execute(ProjectSettings.globalize_path("res://pai/pai-host.exe"), ["ensure", "--bundle", ProjectSettings.globalize_path("res://pai"), "--app", "my-game"], out)
 var host = JSON.parse_string(out[0])
 var http := HTTPRequest.new(); add_child(http)
 http.request(host.base_url + "/v1/chat/completions",
@@ -157,4 +157,4 @@ http.request(host.base_url + "/v1/chat/completions",
     JSON.stringify({"messages": [{"role": "user", "content": "Hello"}], "max_tokens": 60, "chat_template_kwargs": {"enable_thinking": false}}))
 ```
 
-In exported games `res://` is packed; ship `pi` next to the executable and use `OS.get_executable_path().get_base_dir()`.
+In exported games `res://` is packed; ship `pai` next to the executable and use `OS.get_executable_path().get_base_dir()`.

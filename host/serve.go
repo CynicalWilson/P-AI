@@ -53,7 +53,7 @@ func Serve() error {
 		return errNotInstalled
 	}
 	if miss := missingModels(p); len(miss) > 0 && miss[0].Role == "main" {
-		return fmt.Errorf("model %s is missing: run 'pi-host fetch'", miss[0].File)
+		return fmt.Errorf("model %s is missing: run 'pai-host fetch'", miss[0].File)
 	}
 	unlock, err := lockFile(homePath("host.lock"), 0)
 	if err != nil {
@@ -188,14 +188,14 @@ func Ensure(bundle, app string, timeout time.Duration, fetch bool) (*HostInfo, e
 	}
 	if miss := missingModels(p); len(miss) > 0 {
 		if !fetch {
-			return nil, fmt.Errorf("model %s is not installed (slim bundle). Download it with Python pi.connect(..., fetch=True), "+
-				"C# PiClient.ConnectAsync(..., fetch: true), or 'pi-host ensure --fetch' / 'pi-host fetch'", miss[0].File)
+			return nil, fmt.Errorf("model %s is not installed (slim bundle). Download it with Python pai.connect(..., fetch=True), "+
+				"C# PaiClient.ConnectAsync(..., fetch: true), or 'pai-host ensure --fetch' / 'pai-host fetch'", miss[0].File)
 		}
 		if err := Fetch("", false, FetchOptions{}); err != nil {
 			return nil, err
 		}
 	}
-	self := homePath("bin", exeName("pi-host"))
+	self := homePath("bin", exeName("pai-host"))
 	if !exists(self) {
 		self, _ = os.Executable()
 	}
@@ -273,7 +273,7 @@ func Doctor(bundle string, verify bool) error {
 	if err != nil {
 		fmt.Println("store:     not installed yet (the first connect installs it from the app's bundle)")
 		if bp == nil {
-			fmt.Println("hint:      run 'pi-host doctor --bundle <your pi folder>' to check a bundle and list the GPUs it would use")
+			fmt.Println("hint:      run 'pai-host doctor --bundle <your pai folder>' to check a bundle and list the GPUs it would use")
 			return nil
 		}
 		p, rt = bp, filepath.Join(bundle, "runtime")
@@ -325,11 +325,11 @@ func Doctor(bundle string, verify bool) error {
 	return nil
 }
 
-// checkBundle reports what a bundle contains: pi-host, runtimes and models (size; sha256 with verify).
+// checkBundle reports what a bundle contains: pai-host, runtimes and models (size; sha256 with verify).
 func checkBundle(dir string, p *Package, verify bool) {
 	fmt.Println("           package", p.PackageVersion, "runtime", p.Runtime.ID, p.Runtime.Backends)
-	if !exists(filepath.Join(dir, exeName("pi-host"))) {
-		fmt.Println("           pi-host.exe MISSING")
+	if !exists(filepath.Join(dir, exeName("pai-host"))) {
+		fmt.Println("           pai-host.exe MISSING")
 	}
 	for _, b := range p.Runtime.Backends {
 		state := "ok"
@@ -343,7 +343,7 @@ func checkBundle(dir string, p *Package, verify bool) {
 		state := "ok (size)"
 		switch sz := fileSize(f); {
 		case sz < 0:
-			state = "not in bundle (slim: the SDK's fetch option or 'pi-host fetch --bundle DIR --to-bundle' downloads it)"
+			state = "not in bundle (slim: the SDK's fetch option or 'pai-host fetch --bundle DIR --to-bundle' downloads it)"
 		case sz != m.Size:
 			state = fmt.Sprintf("WRONG SIZE %d, expected %d", sz, m.Size)
 		case verify:

@@ -1,26 +1,26 @@
 // Unity version of the shopkeeper. Copy into Assets/ together with ShopkeeperBrain.cs and the SDK's .cs files
-// (Assets/Plugins/PackagedIntelligence/), and put the bundle in Assets/StreamingAssets/pi/.
+// (Assets/Plugins/PAI/), and put the bundle in Assets/StreamingAssets/pai/.
 // Not compiled by the console project; written against the same API it tests.
 using System.IO;
 using System.Threading;
 using Examples.Shopkeeper;
-using PackagedIntelligence;
+using PAI;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class AIService : MonoBehaviour
 {
-    public static PiClient Client;     // one client for the whole game
+    public static PaiClient Client;     // one client for the whole game
 
     async void Awake()
     {
         DontDestroyOnLoad(gameObject);
         try
         {
-            Client = await PiClient.ConnectAsync("my-game", Path.Combine(Application.streamingAssetsPath, "pi"));
+            Client = await PaiClient.ConnectAsync("my-game", Path.Combine(Application.streamingAssetsPath, "pai"));
             Debug.Log("AI ready on " + Client.Backend);
         }
-        catch (PiException e)
+        catch (PaiException e)
         {
             Debug.LogWarning("AI unavailable, using scripted dialogue: " + e.Message);   // the game stays playable
         }
@@ -68,6 +68,6 @@ public class ShopkeeperNpc : MonoBehaviour
             await brain.SayAsync(line, facts, piece => dialogue.text += piece, cts.Token);
         }
         catch (System.OperationCanceledException) { }
-        catch (PiException e) { Debug.LogWarning(e.Message); dialogue.text = "Hmm? Come again?"; }
+        catch (PaiException e) { Debug.LogWarning(e.Message); dialogue.text = "Hmm? Come again?"; }
     }
 }

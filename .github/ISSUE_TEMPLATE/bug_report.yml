@@ -18,13 +18,13 @@ body:
   - type: textarea
     id: doctor
     attributes:
-      label: Output of `pi\pi-host.exe doctor --bundle pi`
+      label: Output of `pai\pai-host.exe doctor --bundle pai`
       description: Lists the bundle, GPUs and the backend the host would choose. Remove anything you consider private.
       render: text
   - type: input
     id: version
     attributes:
-      label: PackagedIntelligence version
+      label: P-AI version
       placeholder: "0.1.2"
     validations:
       required: true
@@ -32,12 +32,12 @@ body:
     id: sdk
     attributes:
       label: How are you calling it?
-      options: [Python SDK, C# SDK (.NET), C# SDK (Unity), HTTP API, pi-host CLI only]
+      options: [Python SDK, C# SDK (.NET), C# SDK (Unity), HTTP API, pai-host CLI only]
     validations:
       required: true
   - type: textarea
     id: logs
     attributes:
       label: Relevant log lines
-      description: From `%LOCALAPPDATA%\PackagedIntelligence\logs\`.
+      description: From `%LOCALAPPDATA%\P-AI\logs\`.
       render: text

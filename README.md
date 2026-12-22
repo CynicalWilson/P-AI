@@ -1,15 +1,15 @@
-# PackagedIntelligence
+# P-AI
 
-[![CI](https://github.com/CynicalWilson/PackagedIntelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/CynicalWilson/PackagedIntelligence/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/CynicalWilson/PackagedIntelligence)](https://github.com/CynicalWilson/PackagedIntelligence/releases)
+[![CI](https://github.com/CynicalWilson/P-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/CynicalWilson/P-AI/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/CynicalWilson/P-AI)](https://github.com/CynicalWilson/P-AI/releases)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 ![Platform: Windows x64](https://img.shields.io/badge/platform-Windows%20x64-lightgrey)
 
-**A local LLM that ships inside your app.** PackagedIntelligence bundles Google's Gemma 4 E2B with a small
+**A local LLM that ships inside your app.** P-AI (Packaged Artificial Intelligence) bundles Google's Gemma 4 E2B with a small
 host program and client SDKs, so your app or game gets built-in language intelligence with no cloud, no API
 keys and nothing for the user to set up.
 
-![PackagedIntelligence in 30 seconds: NPC dialogue, one-pass decisions, schema-checked JSON and dates resolved in code](docs/media/demo.gif)
+![P-AI in 30 seconds: NPC dialogue, one-pass decisions, schema-checked JSON and dates resolved in code](docs/media/demo.gif)
 
 Every app that uses it shares **one** copy of the model on the PC: installed once, loaded into graphics memory
 once, used by all of them.
@@ -18,18 +18,18 @@ once, used by all of them.
 > the rules for using the model.
 
 ```python
-import packaged_intelligence as pi
+import pai
 
-ai = pi.connect(app_id="my-game", bundle_dir="pi")          # finds, installs or starts the shared host
+ai = pai.connect(app_id="my-game", bundle_dir="pai")          # finds, installs or starts the shared host
 print(ai.chat("Can you fix my sword before nightfall?",
               system="You are Brenna, a gruff blacksmith. Reply in one sentence."))
 # -> "Bring the blade over before the sun sets."   (0.15 s on an RTX 4090)
 ```
 
 ```csharp
-using PackagedIntelligence;
+using PAI;
 
-var ai = await PiClient.ConnectAsync("my-game", bundleDir: "pi");
+var ai = await PaiClient.ConnectAsync("my-game", bundleDir: "pai");
 var choice = await ai.ChooseAsync("The player insulted the captain. What does he do?",
                                   new[] { "Laughs it off", "Arrests the player", "Ignores it" });
 // choice.Option == "Arrests the player", choice.Probability == 0.99, in ~25 ms
@@ -57,13 +57,13 @@ flowchart TB
     A["Game (Unity / Unreal)"] -- localhost HTTP + token --> H
     B["Desktop app (C#)"] -- localhost HTTP + token --> H
     C["Tool or script (Python)"] -- localhost HTTP + token --> H
-    H["pi-host + llama-server on 127.0.0.1<br/>OpenAI-compatible API, 4 parallel slots"]
+    H["pai-host + llama-server on 127.0.0.1<br/>OpenAI-compatible API, 4 parallel slots"]
     H --> R["Backend picked at start<br/>CUDA, then Vulkan, then CPU"]
-    H --> M["Shared model store<br/>%LOCALAPPDATA%\PackagedIntelligence"]
+    H --> M["Shared model store<br/>%LOCALAPPDATA%\P-AI"]
 ```
 
-1. Your app ships a `pi` folder (the **bundle**): `pi-host.exe`, `package.json`, the llama.cpp runtime and the model.
-2. On start, the SDK runs `pi-host ensure`. It copies whatever is missing into the shared store, starts the host if
+1. Your app ships a `pai` folder (the **bundle**): `pai-host.exe`, `package.json`, the llama.cpp runtime and the model.
+2. On start, the SDK runs `pai-host ensure`. It copies whatever is missing into the shared store, starts the host if
    it is not running, and returns the address and access token.
 3. The host runs a pinned `llama-server` on a random localhost port with a random token. It picks the fastest
    working backend, restarts the server if it crashes, and lets the model sleep after 5 idle minutes.
@@ -74,47 +74,47 @@ Read [docs/concepts.md](docs/concepts.md) for the full picture.
 ## For AI agents
 
 This section is written for a coding agent that has been pointed at this repository to add local AI to
-another project. Everything needed to integrate and use PackagedIntelligence is here; the linked docs only add
+another project. Everything needed to integrate and use P-AI is here; the linked docs only add
 detail. Follow the steps in order. Do not skip step 5.
 
 ### 0. Check the target first
 
 | Requirement | Why |
 | --- | --- |
-| The app runs on **Windows x64** | pi-host and the bundled llama.cpp runtime are Windows x64 builds only (v0.1.x). |
+| The app runs on **Windows x64** | pai-host and the bundled llama.cpp runtime are Windows x64 builds only (v0.2.x). |
 | The app is Python 3.9+, C# (.NET 8, .NET Standard 2.1 / Unity 2021.2+), or anything that can start a process and send HTTP | These are the supported integration paths. |
 | About 4.5 GB of disk for the bundle on the developer machine | The model is 3.45 GB. |
 | Graphics: NVIDIA, AMD or Intel Arc with 3.5 GB free memory, or any CPU | No GPU still works, about 10x slower (31 tokens/s). |
 
 If the app is not on Windows, stop and tell the user: this version cannot run there.
 
-### 1. Get the `pi` bundle
+### 1. Get the `pai` bundle
 
-The bundle is a folder named `pi` that the app ships. It is **not in git** (it holds a 3.45 GB model). Get it one
+The bundle is a folder named `pai` that the app ships. It is **not in git** (it holds a 3.45 GB model). Get it one
 of two ways, then put it where step 2 says.
 
-**A. From the release (no toolchain needed).** The release bundle is about 55 MB: pi-host, the Vulkan and CPU
+**A. From the release (no toolchain needed).** The release bundle is about 55 MB: pai-host, the Vulkan and CPU
 runtimes and the manifest. `fetch` adds the models and, on a PC with an NVIDIA GPU, the CUDA runtime from
 llama.cpp's release. NVIDIA's files are not in the release itself: [docs/cuda.md](docs/cuda.md) explains why, and
 how to get them offline or ship them inside your app.
 
 ```powershell
-Invoke-WebRequest https://github.com/CynicalWilson/PackagedIntelligence/releases/latest/download/pi-bundle-windows-x64.zip -OutFile pi-bundle.zip
-Expand-Archive pi-bundle.zip -DestinationPath .                  # creates .\pi
-.\pi\pi-host.exe fetch --bundle .\pi --to-bundle                 # models (3.45 GB) + CUDA runtime if NVIDIA (0.66 GB), all verified
+Invoke-WebRequest https://github.com/CynicalWilson/P-AI/releases/latest/download/pai-bundle-windows-x64.zip -OutFile pai-bundle.zip
+Expand-Archive pai-bundle.zip -DestinationPath .                  # creates .\pai
+.\pai\pai-host.exe fetch --bundle .\pai --to-bundle                 # models (3.45 GB) + CUDA runtime if NVIDIA (0.66 GB), all verified
 ```
 
 **B. From source.** Needs Python 3.9+ and Go 1.22+.
 
 ```powershell
-git clone https://github.com/CynicalWilson/PackagedIntelligence
-cd PackagedIntelligence
-python tools\build_bundle.py --out dist\pi     # builds pi-host, downloads runtimes and models once, writes dist\pi
+git clone https://github.com/CynicalWilson/P-AI
+cd P-AI
+python tools\build_bundle.py --out dist\pai     # builds pai-host, downloads runtimes and models once, writes dist\pai
 ```
 
-Either way the result is a **full** bundle (about 4.4 GB on an NVIDIA PC, 3.6 GB without CUDA; works offline): `pi-host.exe`, `package.json`,
+Either way the result is a **full** bundle (about 4.4 GB on an NVIDIA PC, 3.6 GB without CUDA; works offline): `pai-host.exe`, `package.json`,
 `NOTICE.md`, `runtime\llama-b12844\{cuda,vulkan,cpu}\`, `models\`. Never edit files inside it; `package.json`
-pins sizes and sha256 hashes. Add `pi/` to the target project's `.gitignore`.
+pins sizes and sha256 hashes. Add `pai/` to the target project's `.gitignore`.
 
 ### 2. Add the SDK and place the bundle
 
@@ -122,37 +122,37 @@ Pick the row that matches the target project. The SDKs have no dependencies.
 
 | Stack | Add the SDK | Put the bundle at | Connect |
 | --- | --- | --- | --- |
-| Python | `pip install <this repo>\sdk\python` (package `packaged-intelligence`), or copy `sdk/python/packaged_intelligence/` into the project | `pi\` next to the main script or executable, or set `PI_BUNDLE` | `pi.connect(app_id="…")` |
-| .NET app | `<ProjectReference Include="…\sdk\csharp\PackagedIntelligence\PackagedIntelligence.csproj" />`, or copy the four `.cs` files | output folder: `<Content Include="pi\**" CopyToOutputDirectory="PreserveNewest" />` (bundle elsewhere: add `LinkBase="pi\"`, see below) | `await PiClient.ConnectAsync("…")` |
-| Unity | copy `sdk/csharp/PackagedIntelligence/*.cs` (not the .csproj) to `Assets/Plugins/PackagedIntelligence/` | `Assets/StreamingAssets/pi/` | `await PiClient.ConnectAsync("…", Path.Combine(Application.streamingAssetsPath, "pi"))` |
-| Unreal, C++, Godot, Rust, JS, anything else | none; use HTTP ([docs/http-api.md](docs/http-api.md)) | `pi\` next to the executable | run `pi\pi-host.exe ensure --bundle <pi> --app <id>`, read the JSON it prints |
+| Python | `pip install <this repo>\sdk\python` (package `p-ai`), or copy `sdk/python/pai/` into the project | `pai\` next to the main script or executable, or set `PAI_BUNDLE` | `pai.connect(app_id="…")` |
+| .NET app | `<ProjectReference Include="…\sdk\csharp\PAI\PAI.csproj" />`, or copy the four `.cs` files | output folder: `<Content Include="pai\**" CopyToOutputDirectory="PreserveNewest" />` (bundle elsewhere: add `LinkBase="pai\"`, see below) | `await PaiClient.ConnectAsync("…")` |
+| Unity | copy `sdk/csharp/PAI/*.cs` (not the .csproj) to `Assets/Plugins/PAI/` | `Assets/StreamingAssets/pai/` | `await PaiClient.ConnectAsync("…", Path.Combine(Application.streamingAssetsPath, "pai"))` |
+| Unreal, C++, Godot, Rust, JS, anything else | none; use HTTP ([docs/http-api.md](docs/http-api.md)) | `pai\` next to the executable | run `pai\pai-host.exe ensure --bundle <pai> --app <id>`, read the JSON it prints |
 
 `app_id` is a stable, unique id for the app (for example `"acme-dungeon"`). Keep it the same across versions.
 
-**Several projects on one developer PC:** keep one bundle (for example the repo's `dist\pi`) and point each
-project at it instead of copying 4.4 GB around: set `PI_BUNDLE`, or create a directory junction
-(`New-Item -ItemType Junction pi -Target C:\path\to\dist\pi`). If the bundle is outside a .NET project folder,
-copy it with `<Content Include="..\pi\**" LinkBase="pi\" CopyToOutputDirectory="PreserveNewest" />`; without
+**Several projects on one developer PC:** keep one bundle (for example the repo's `dist\pai`) and point each
+project at it instead of copying 4.4 GB around: set `PAI_BUNDLE`, or create a directory junction
+(`New-Item -ItemType Junction pai -Target C:\path\to\dist\pai`). If the bundle is outside a .NET project folder,
+copy it with `<Content Include="..\pai\**" LinkBase="pai\" CopyToOutputDirectory="PreserveNewest" />`; without
 `LinkBase` the files land in the output root and the SDK cannot find them. Expect the models on disk twice on a
 dev PC (bundle and shared store), three times if a build copies the bundle into its output folder.
 
 ### 3. Connect once at startup and keep the client
 
 ```python
-import packaged_intelligence as pi
+import pai
 
 try:
-    ai = pi.connect(app_id="acme-dungeon")      # first run on a PC: copies 3.5 GB, 10-20 s; later: ms to ~2 s
-except pi.HostUnavailable as e:
+    ai = pai.connect(app_id="acme-dungeon")      # first run on a PC: copies 3.5 GB, 10-20 s; later: ms to ~2 s
+except pai.HostUnavailable as e:
     ai = None                                   # keep the app working without AI; log str(e)
 ```
 
 ```csharp
-using PackagedIntelligence;
+using PAI;
 
-PiClient ai = null;
-try { ai = await PiClient.ConnectAsync("acme-dungeon"); }     // one client per app; thread-safe; Dispose on exit
-catch (PiException e) { /* keep the app working without AI; log e.Message */ }
+PaiClient ai = null;
+try { ai = await PaiClient.ConnectAsync("acme-dungeon"); }     // one client per app; thread-safe; Dispose on exit
+catch (PaiException e) { /* keep the app working without AI; log e.Message */ }
 ```
 
 HTTP clients: every request needs `Authorization: Bearer <token>` from the `ensure` JSON, goes to its
@@ -222,8 +222,8 @@ Gemma 4 E2B is small and fast. Let it do language; let code do arithmetic, dates
    non-English text short and simple.
 10. **Thinking mode is off** and should stay off; it costs seconds and did not help.
 11. **Context is 32,768 tokens** shared by 4 parallel requests. Check long documents with `/tokenize` first.
-12. **The app must keep working without AI.** Catch `HostUnavailable` / `PiException` at connect and
-    `RequestFailed` / `PiException` per request, and degrade to non-AI behaviour.
+12. **The app must keep working without AI.** Catch `HostUnavailable` / `PaiException` at connect and
+    `RequestFailed` / `PaiException` per request, and degrade to non-AI behaviour.
 
 More patterns and measured strengths and weaknesses: [docs/prompting-gemma.md](docs/prompting-gemma.md).
 
@@ -232,36 +232,36 @@ More patterns and measured strengths and weaknesses: [docs/prompting-gemma.md](d
 Run this once from the target project (Python shown; the C# equivalent is `sdk/csharp/Demo`):
 
 ```python
-import packaged_intelligence as pi
-ai = pi.connect(app_id="acme-dungeon")
+import pai
+ai = pai.connect(app_id="acme-dungeon")
 print("backend:", ai.backend)                                    # cuda, vulkan or cpu
 print(ai.chat("Say hello in five words.", max_tokens=20))
 print(ai.choose("Is fire hot?", ["Yes", "No"]).option)            # Yes
 print(ai.json("Bob is 42.", {"type": "object", "properties": {"age": {"type": "integer"}}, "required": ["age"]}))
 ```
 
-If connect fails, run `pi\pi-host.exe doctor --bundle pi`: it checks the bundle's files, lists the GPUs,
+If connect fails, run `pai\pai-host.exe doctor --bundle pai`: it checks the bundle's files, lists the GPUs,
 and shows the backend it would choose, even before anything is installed (add `--verify` to check model hashes).
-Logs are in `%LOCALAPPDATA%\PackagedIntelligence\logs\`.
+Logs are in `%LOCALAPPDATA%\P-AI\logs\`.
 More fixes: [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ### 7. Ship it
 
-- The installer copies the whole `pi` folder next to the app (Unity does this from StreamingAssets).
-- On uninstall, run `pi\pi-host.exe uninstall --app <app_id> --purge`. It removes the model only when no other
+- The installer copies the whole `pai` folder next to the app (Unity does this from StreamingAssets).
+- On uninstall, run `pai\pai-host.exe uninstall --app <app_id> --purge`. It removes the model only when no other
   app still uses it.
-- Ship `pi\NOTICE.md` and `pi\LICENSES\`. The bundle contains Gemma 4 weights (Apache 2.0), llama.cpp (MIT) and,
+- Ship `pai\NOTICE.md` and `pai\LICENSES\`. The bundle contains Gemma 4 weights (Apache 2.0), llama.cpp (MIT) and,
   if you filled it on an NVIDIA PC, NVIDIA's CUDA runtime, which is redistributable under conditions listed there.
 - Details, installer examples and slim bundles: [docs/shipping.md](docs/shipping.md).
 
 ### Done when
 
-- [ ] the app connects at startup and still works if connect fails (test with an empty `PI_HOME` and no bundle);
+- [ ] the app connects at startup and still works if connect fails (test with an empty `PAI_HOME` and no bundle);
 - [ ] every value the code reads comes from `json()`, `choose()`, `answer()` or `call_tools()`;
 - [ ] no prompt asks the model to calculate, convert a format, or work out a date;
 - [ ] values copied from user input (ids, amounts) are checked against that input;
 - [ ] the verify script in step 6 runs and prints a GPU backend on a PC with a GPU;
-- [ ] `pi/` is git-ignored, copied by the build or installer, and removed by the uninstaller.
+- [ ] `pai/` is git-ignored, copied by the build or installer, and removed by the uninstaller.
 
 ## Measured on an RTX 4090 (i9-14900K, Windows 11)
 
@@ -286,19 +286,19 @@ Details and method: [docs/performance.md](docs/performance.md).
 | [Using Gemma well](docs/prompting-gemma.md) | know what the model is good and bad at, and the patterns that work |
 | [Shipping your app](docs/shipping.md) | build the bundle, choose full or slim, write the installer, uninstall cleanly |
 | [Python reference](docs/reference-python.md) · [C# reference](docs/reference-csharp.md) | look up every function and option |
-| [pi-host reference](docs/pi-host.md) | CLI commands, `package.json`, `host.json`, environment variables, logs |
+| [pai-host reference](docs/pai-host.md) | CLI commands, `package.json`, `host.json`, environment variables, logs |
 | [NVIDIA CUDA runtime](docs/cuda.md) | understand why CUDA is not in the release and get it automatically, offline or inside your app |
 | [Performance](docs/performance.md) | see the numbers and tune for your hardware |
 | [Troubleshooting](docs/troubleshooting.md) | fix "host not found", slow replies, CPU fallback and more |
-| [Building and testing](docs/building.md) | build pi-host, the bundle and the SDKs, and run the tests |
+| [Building and testing](docs/building.md) | build pai-host, the bundle and the SDKs, and run the tests |
 
 ## Repository layout
 
 ```
-host/                 pi-host (Go, no dependencies): install, discovery, backend choice, supervision
+host/                 pai-host (Go, no dependencies): install, discovery, backend choice, supervision
 sdk/python/           Python SDK (standard library only)
 sdk/csharp/           C# SDK (netstandard2.1 + net8.0, no dependencies; Unity-ready) and a demo/test app
-tools/build_bundle.py builds the shippable 'pi' bundle
+tools/build_bundle.py builds the shippable 'pai' bundle
 tests/                unit tests, end-to-end test, tool-calling evaluation
 docs/                 developer documentation
 examples/             tested recipes (Python and C#/Unity) with a README each; start at examples/README.md
@@ -307,7 +307,7 @@ AGENTS.md, llms.txt   entry points for AI agents (both point to "For AI agents" 
 
 ## Status
 
-Version 0.1.3. Windows x64 only for now. Release bundles carry Vulkan and CPU and download the NVIDIA CUDA runtime from llama.cpp on NVIDIA PCs; backends fall back CUDA, Vulkan, CPU. Tested end to end on CUDA, Vulkan and CPU on one PC (RTX 4090).
+Version 0.2.0. Windows x64 only for now. Release bundles carry Vulkan and CPU and download the NVIDIA CUDA runtime from llama.cpp on NVIDIA PCs; backends fall back CUDA, Vulkan, CPU. Tested end to end on CUDA, Vulkan and CPU on one PC (RTX 4090).
 Not yet tested: AMD and Intel discrete GPUs, low-end laptops, Unity and Unreal projects (the C# SDK is built
 to drop into Unity, but no Unity project has run it yet). See [CHANGELOG.md](CHANGELOG.md).
 
@@ -318,5 +318,5 @@ Third-party components and their licences: [NOTICE.md](NOTICE.md).
 Contributions are welcome: read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
 Report security problems privately as described in [SECURITY.md](SECURITY.md). Contact: [cynicalwilson13@gmail.com](mailto:cynicalwilson13@gmail.com).
 
-PackagedIntelligence is licensed under the [Apache License 2.0](LICENSE). The model weights, llama.cpp and the
+P-AI is licensed under the [Apache License 2.0](LICENSE). The model weights, llama.cpp and the
 NVIDIA runtime in the bundle have their own licences: see [NOTICE.md](NOTICE.md).

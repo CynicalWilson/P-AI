@@ -28,7 +28,7 @@ type Package struct {
 type RuntimeSpec struct {
 	ID       string   `json:"id"`       // e.g. llama-b12844; files live in runtime/<id>/<backend>/
 	Backends []string `json:"backends"` // subset of cuda, vulkan, cpu
-	// Downloads lists, per backend, release archives that 'pi-host fetch' downloads when the bundle does not
+	// Downloads lists, per backend, release archives that 'pai-host fetch' downloads when the bundle does not
 	// carry that backend's files (public bundles leave out NVIDIA's CUDA runtime and fetch it from llama.cpp).
 	Downloads map[string][]RuntimeDownload `json:"downloads,omitempty"`
 }
@@ -103,20 +103,20 @@ func defaultServer(s ServerConfig) ServerConfig {
 	return s
 }
 
-// Home is the shared store: %LOCALAPPDATA%\PackagedIntelligence unless PI_HOME is set.
+// Home is the shared store: %LOCALAPPDATA%\P-AI unless PAI_HOME is set.
 func Home() string {
-	if h := os.Getenv("PI_HOME"); h != "" {
+	if h := os.Getenv("PAI_HOME"); h != "" {
 		return h
 	}
 	if runtime.GOOS == "windows" {
 		if la := os.Getenv("LOCALAPPDATA"); la != "" {
-			return filepath.Join(la, "PackagedIntelligence")
+			return filepath.Join(la, "P-AI")
 		}
 	}
 	if d, err := os.UserCacheDir(); err == nil {
-		return filepath.Join(d, "PackagedIntelligence")
+		return filepath.Join(d, "P-AI")
 	}
-	return filepath.Join(os.TempDir(), "PackagedIntelligence")
+	return filepath.Join(os.TempDir(), "P-AI")
 }
 
 func homePath(parts ...string) string { return filepath.Join(append([]string{Home()}, parts...)...) }
@@ -274,7 +274,7 @@ func fileSize(p string) int64 {
 
 func exists(p string) bool { _, err := os.Stat(p); return err == nil }
 
-var errNotInstalled = errors.New("PackagedIntelligence is not installed: run with --bundle pointing at an app bundle, or run 'pi-host install'")
+var errNotInstalled = errors.New("P-AI is not installed: run with --bundle pointing at an app bundle, or run 'pai-host install'")
 
 func logf(format string, a ...any) {
 	line := time.Now().Format("2006-01-02 15:04:05 ") + fmt.Sprintf(format, a...) + "\n"

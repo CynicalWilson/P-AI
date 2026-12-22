@@ -8,13 +8,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 try:
-    import packaged_intelligence as pi
+    import pai
 except ImportError:  # running from a clone without pip install
     sys.path.insert(0, str(ROOT / "sdk" / "python"))
-    import packaged_intelligence as pi
+    import pai
 
-# The bundle: PI_BUNDLE, else the one build_bundle.py writes to dist\pi in this repo.
-BUNDLE = os.environ.get("PI_BUNDLE") or str(ROOT / "dist" / "pi")
+# The bundle: PAI_BUNDLE, else the one build_bundle.py writes to dist\pai in this repo.
+BUNDLE = os.environ.get("PAI_BUNDLE") or str(ROOT / "dist" / "pai")
 
 PLACES = {"quay": ["harbour", "docks", "pier"], "tavern": ["pub", "inn", "bar"],
           "counting house": ["office"], "cellar": ["basement", "downstairs"]}
@@ -111,7 +111,7 @@ def score(ai, fn):
 
 
 def main():
-    ai = pi.connect(app_id="pi-examples", bundle_dir=BUNDLE)
+    ai = pai.connect(app_id="pai-examples", bundle_dir=BUNDLE)
     ai.warm()
     a_ok, a_ms = score(ai, parse)
     print(f"choose() + code: {a_ok}/{len(CASES)} correct, median {a_ms:.0f} ms")

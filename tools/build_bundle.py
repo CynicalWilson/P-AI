@@ -1,13 +1,13 @@
-"""Assemble the 'pi' bundle that apps ship: pi-host + package.json + runtime + models.
+"""Assemble the 'pai' bundle that apps ship: pai-host + package.json + runtime + models.
 
-    python tools/build_bundle.py --out dist/pi --backends vulkan,cpu,cuda \
+    python tools/build_bundle.py --out dist/pai --backends vulkan,cpu,cuda \
         --model main=path/to/gemma-4-E2B_q4_0-it.gguf --model draft=path/to/mtp-gemma-4-E2B-it.gguf
 
 Runtimes are downloaded from the pinned llama.cpp release into .cache/ if not there yet. Models not given with
---model are downloaded from Hugging Face into .cache/models/ (3.45 GB, once). pi-host is built with Go if
-dist/pi-host.exe is missing. So with Go and Python installed, `python tools/build_bundle.py` alone is enough.
+--model are downloaded from Hugging Face into .cache/models/ (3.45 GB, once). pai-host is built with Go if
+dist/pai-host.exe is missing. So with Go and Python installed, `python tools/build_bundle.py` alone is enough.
 --slim leaves the models out (the SDK's connect(fetch=True) downloads them on first run).
---download-backends cuda leaves NVIDIA's CUDA runtime out and lists it in package.json instead: 'pi-host fetch'
+--download-backends cuda leaves NVIDIA's CUDA runtime out and lists it in package.json instead: 'pai-host fetch'
 then downloads it from the llama.cpp release on PCs with an NVIDIA GPU. --public is --slim plus that; it is what
 the project's GitHub releases are built with, so they never redistribute NVIDIA files.
 Release archives and model files are pinned by size and sha256 below, so a slim bundle needs no model download.
@@ -78,11 +78,11 @@ def model_file(role):
 
 
 def build_host(dst):
-    """Cross-compile pi-host for Windows x64 (needs Go 1.22+)."""
+    """Cross-compile pai-host for Windows x64 (needs Go 1.22+)."""
     go = shutil.which("go")
     if not go:
-        sys.exit(f"pi-host not found at {dst} and Go is not installed; install Go 1.22+ or pass --pi-host")
-    print("building pi-host", flush=True)
+        sys.exit(f"pai-host not found at {dst} and Go is not installed; install Go 1.22+ or pass --pai-host")
+    print("building pai-host", flush=True)
     env = dict(os.environ, GOOS="windows", GOARCH="amd64", CGO_ENABLED="0")
     import subprocess
     subprocess.run([go, "build", "-trimpath", "-ldflags", "-s -w", "-o", str(dst), "."], cwd=ROOT / "host",
@@ -99,14 +99,14 @@ def sha256(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(ROOT / "dist" / "pi"))
-    ap.add_argument("--version", default="0.1.3", help="package version (newer bundles update the shared store)")
+    ap.add_argument("--out", default=str(ROOT / "dist" / "pai"))
+    ap.add_argument("--version", default="0.2.0", help="package version (newer bundles update the shared store)")
     ap.add_argument("--backends", default="vulkan,cpu,cuda", help="comma list of cuda, vulkan, cpu")
     ap.add_argument("--model", action="append", default=[], help="role=path, role is main or draft")
-    ap.add_argument("--pi-host", default=str(ROOT / "dist" / "pi-host.exe"))
+    ap.add_argument("--pai-host", default=str(ROOT / "dist" / "pai-host.exe"))
     ap.add_argument("--slim", action="store_true", help="leave model files out; they are downloaded on first run")
     ap.add_argument("--download-backends", default="",
-                    help="comma list of backends left out of the bundle and downloaded by 'pi-host fetch' (cuda)")
+                    help="comma list of backends left out of the bundle and downloaded by 'pai-host fetch' (cuda)")
     ap.add_argument("--public", action="store_true",
                     help="bundle for public release: --slim --download-backends cuda (no NVIDIA files inside)")
     a = ap.parse_args()
@@ -126,7 +126,7 @@ def main():
 
     for b in backends:
         if b in downloads:
-            print(f"runtime {b}: not bundled, 'pi-host fetch' downloads it", flush=True)
+            print(f"runtime {b}: not bundled, 'pai-host fetch' downloads it", flush=True)
             continue
         src = runtime_dir(b)
         dst = out / "runtime" / RUNTIME_ID / b
@@ -153,10 +153,10 @@ def main():
         if not a.slim:
             shutil.copyfile(p, out / "models" / fname)
 
-    host = Path(a.pi_host)
+    host = Path(a.pai_host)
     if not host.exists():
         build_host(host)
-    shutil.copy2(host, out / "pi-host.exe")
+    shutil.copy2(host, out / "pai-host.exe")
 
     runtime = {"id": RUNTIME_ID, "backends": backends}
     if downloads:

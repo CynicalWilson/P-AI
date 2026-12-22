@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.1;net8.0</TargetFrameworks>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>PAI</RootNamespace>
+    <AssemblyName>PAI</AssemblyName>
+    <Version>0.2.0</Version>
+    <Description>Client SDK for the P-AI local model host (Gemma 4 E2B bundled with apps). No dependencies; drop the .cs files into Unity or reference the package.</Description>
+    <Authors>Cynical Wilson</Authors>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/CynicalWilson/P-AI</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/CynicalWilson/P-AI</RepositoryUrl>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>CS1591</NoWarn>
+  </PropertyGroup>
+</Project>

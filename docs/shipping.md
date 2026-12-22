@@ -28,33 +28,33 @@ URLs in `package.json` staying up (they point at Hugging Face).
 
 ```powershell
 
-python tools\build_bundle.py --out dist\pi                       # full, with CUDA (downloads what it needs once)
-python tools\build_bundle.py --out dist\pi --backends vulkan,cpu # full, without CUDA
-python tools\build_bundle.py --out dist\pi --slim                # slim: models listed (pinned hashes) but not copied
-python tools\build_bundle.py --out dist\pi --download-backends cuda  # CUDA runtime downloaded from llama.cpp on NVIDIA PCs
-python tools\build_bundle.py --out dist\pi --public              # what the project releases: slim, no NVIDIA files
+python tools\build_bundle.py --out dist\pai                       # full, with CUDA (downloads what it needs once)
+python tools\build_bundle.py --out dist\pai --backends vulkan,cpu # full, without CUDA
+python tools\build_bundle.py --out dist\pai --slim                # slim: models listed (pinned hashes) but not copied
+python tools\build_bundle.py --out dist\pai --download-backends cuda  # CUDA runtime downloaded from llama.cpp on NVIDIA PCs
+python tools\build_bundle.py --out dist\pai --public              # what the project releases: slim, no NVIDIA files
 # --model main=PATH --model draft=PATH uses model files you already have instead of downloading them
 ```
 
-With a slim bundle, connect with `fetch=True` (Python) / `fetch: true` (C#), or run `pi-host fetch` from your
+With a slim bundle, connect with `fetch=True` (Python) / `fetch: true` (C#), or run `pai-host fetch` from your
 installer, and show the user that a 3.5 GB download is happening. A bundle built with `--download-backends cuda`
-works the same way for the CUDA runtime: `pi-host fetch` downloads 0.66 GB from the llama.cpp release, only on PCs
+works the same way for the CUDA runtime: `pai-host fetch` downloads 0.66 GB from the llama.cpp release, only on PCs
 with an NVIDIA GPU, and until then NVIDIA cards use Vulkan. All the options (automatic, offline with `--from`, inside
 your installer, or none) are in [cuda.md](cuda.md).
 
 ## 2. Put the bundle in your app
 
-Copy the whole `pi` folder next to your executable. The SDKs look for `<app folder>\pi` automatically;
-otherwise pass `bundle_dir` / `bundleDir` or set `PI_BUNDLE`.
+Copy the whole `pai` folder next to your executable. The SDKs look for `<app folder>\pai` automatically;
+otherwise pass `bundle_dir` / `bundleDir` or set `PAI_BUNDLE`.
 
 | Engine / app | Where |
 | --- | --- |
-| .NET app | `pi\` in the output folder (`<Content Include="pi\**" CopyToOutputDirectory="PreserveNewest" />`; for a bundle outside the project folder `<Content Include="..\pi\**" LinkBase="pi\" CopyToOutputDirectory="PreserveNewest" />`) |
-| Unity | `Assets/StreamingAssets/pi/`, then `Path.Combine(Application.streamingAssetsPath, "pi")` |
-| Unreal | Project Settings → Packaging → Additional Non-Asset Directories to Copy → `pi` |
+| .NET app | `pai\` in the output folder (`<Content Include="pai\**" CopyToOutputDirectory="PreserveNewest" />`; for a bundle outside the project folder `<Content Include="..\pai\**" LinkBase="pai\" CopyToOutputDirectory="PreserveNewest" />`) |
+| Unity | `Assets/StreamingAssets/pai/`, then `Path.Combine(Application.streamingAssetsPath, "pai")` |
+| Unreal | Project Settings → Packaging → Additional Non-Asset Directories to Copy → `pai` |
 | Python app | next to your entry script, or wherever your packager puts data files |
 
-The bundle may live in a read-only location such as `Program Files`: pi-host only reads it and copies into the
+The bundle may live in a read-only location such as `Program Files`: pai-host only reads it and copies into the
 user's `%LOCALAPPDATA%`.
 
 ## 3. Installer (optional but recommended)
@@ -63,17 +63,17 @@ The SDK installs on first `connect`, which costs 10-20 seconds the first time (i
 into your installer, run as the installing user:
 
 ```
-"{app}\pi\pi-host.exe" install --bundle "{app}\pi" --app my-app
+"{app}\pai\pai-host.exe" install --bundle "{app}\pai" --app my-app
 ```
 
 Example for Inno Setup:
 
 ```ini
 [Run]
-Filename: "{app}\pi\pi-host.exe"; Parameters: "install --bundle ""{app}\pi"" --app my-app"; Flags: runhidden waituntilterminated
+Filename: "{app}\pai\pai-host.exe"; Parameters: "install --bundle ""{app}\pai"" --app my-app"; Flags: runhidden waituntilterminated
 
 [UninstallRun]
-Filename: "{app}\pi\pi-host.exe"; Parameters: "uninstall --app my-app --purge"; Flags: runhidden; RunOnceId: "pi-uninstall"
+Filename: "{app}\pai\pai-host.exe"; Parameters: "uninstall --app my-app --purge"; Flags: runhidden; RunOnceId: "pai-uninstall"
 ```
 
 Run these as the user, not as an elevated admin account, because the store is per user. If your installer
@@ -81,15 +81,15 @@ runs elevated for all users, skip the `[Run]` step and let the first `connect` i
 
 ## 4. Uninstall
 
-`pi-host uninstall --app my-app --purge` removes your app's registration. If no other app is registered, it
+`pai-host uninstall --app my-app --purge` removes your app's registration. If no other app is registered, it
 stops the host and deletes the models and runtime (about 4.4 GB). If other apps remain, it leaves everything.
 Without `--purge` it only unregisters.
 
 ## 5. Updating
 
 Ship a new bundle with a higher `package_version` (`--version 0.2.0`). On the next `connect`, the store takes
-the newer `pi-host`, manifest, runtime and models. Older bundles never downgrade the store. A running host keeps
-its old version until it next starts; to switch at once, run `pi-host stop` from your updater.
+the newer `pai-host`, manifest, runtime and models. Older bundles never downgrade the store. A running host keeps
+its old version until it next starts; to switch at once, run `pai-host stop` from your updater.
 
 ## 6. Licences
 

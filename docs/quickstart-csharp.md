@@ -4,26 +4,26 @@ The C# SDK has no dependencies. It targets `netstandard2.1` (Unity 2021.2 and ne
 
 ## .NET apps
 
-Reference the project or copy the four `.cs` files (`Dates.cs`, `MiniJson.cs`, `PiClient.cs`, `PiHost.cs`) from `sdk/csharp/PackagedIntelligence/` into your solution:
+Reference the project or copy the four `.cs` files (`Dates.cs`, `MiniJson.cs`, `PaiClient.cs`, `PaiHost.cs`) from `sdk/csharp/PAI/` into your solution:
 
 ```xml
-<ProjectReference Include="path\to\sdk\csharp\PackagedIntelligence\PackagedIntelligence.csproj" />
+<ProjectReference Include="path\to\sdk\csharp\PAI\PAI.csproj" />
 ```
 
-Copy the `pi` bundle into your output folder (for example with a `<Content Include="pi\**" CopyToOutputDirectory="PreserveNewest" />`
-item). The SDK looks for `<app folder>\pi` automatically.
+Copy the `pai` bundle into your output folder (for example with a `<Content Include="pai\**" CopyToOutputDirectory="PreserveNewest" />`
+item). The SDK looks for `<app folder>\pai` automatically.
 
-If the bundle is not inside the project folder (for example one shared `pi` next to the solution), add
-`LinkBase` so the files keep their `pi\` prefix in the output:
+If the bundle is not inside the project folder (for example one shared `pai` next to the solution), add
+`LinkBase` so the files keep their `pai\` prefix in the output:
 
 ```xml
-<Content Include="..\pi\**" LinkBase="pi\" CopyToOutputDirectory="PreserveNewest" />
+<Content Include="..\pai\**" LinkBase="pai\" CopyToOutputDirectory="PreserveNewest" />
 ```
 
 ```csharp
-using PackagedIntelligence;
+using PAI;
 
-using var ai = await PiClient.ConnectAsync("my-app");          // bundle found at <app>\pi
+using var ai = await PaiClient.ConnectAsync("my-app");          // bundle found at <app>\pai
 Console.WriteLine(ai.Backend);                                  // cuda, vulkan or cpu
 
 string line = await ai.ChatAsync("Can you fix my sword before nightfall?",
@@ -42,38 +42,38 @@ var c = await ai.ChooseAsync("The player insulted the guard captain. What does h
 // c.Option, c.Probability, c.Probabilities
 
 var a = await ai.AnswerAsync("How long is the warranty?", manualText);
-if (!a.Found) ShowNoAnswer();      // a.Text == PiClient.NotInDocument
+if (!a.Found) ShowNoAnswer();      // a.Text == PaiClient.NotInDocument
 ```
 
 `JsonAsync` returns MiniJson values (`Dictionary<string, object>`, `List<object>`, `string`, `double`, `bool`,
 `null`). If you prefer typed objects, call `JsonStringAsync` and deserialize with System.Text.Json or Newtonsoft.
 
-Create **one** `PiClient` per app and keep it; it is thread-safe and reuses its HTTP connection.
+Create **one** `PaiClient` per app and keep it; it is thread-safe and reuses its HTTP connection.
 
 ## Unity
 
-1. Copy `sdk/csharp/PackagedIntelligence/*.cs` (not the .csproj) into `Assets/Plugins/PackagedIntelligence/`.
-2. Put the bundle in `Assets/StreamingAssets/pi/`. Unity copies StreamingAssets next to the player as-is.
+1. Copy `sdk/csharp/PAI/*.cs` (not the .csproj) into `Assets/Plugins/PAI/`.
+2. Put the bundle in `Assets/StreamingAssets/pai/`. Unity copies StreamingAssets next to the player as-is.
 3. Connect once, early (for example from a bootstrap scene), and keep the client:
 
 ```csharp
 using System.IO;
-using PackagedIntelligence;
+using PAI;
 using UnityEngine;
 
 public class AI : MonoBehaviour
 {
-    public static PiClient Client;
+    public static PaiClient Client;
 
     async void Awake()
     {
         DontDestroyOnLoad(gameObject);
         try
         {
-            Client = await PiClient.ConnectAsync("my-game", Path.Combine(Application.streamingAssetsPath, "pi"));
+            Client = await PaiClient.ConnectAsync("my-game", Path.Combine(Application.streamingAssetsPath, "pai"));
             Debug.Log($"AI ready on {Client.Backend}");
         }
-        catch (PiException e)
+        catch (PaiException e)
         {
             Debug.LogWarning("AI unavailable: " + e.Message);   // keep the game playable without it
         }

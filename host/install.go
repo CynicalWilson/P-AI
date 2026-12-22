@@ -11,7 +11,7 @@ import (
 )
 
 // Install copies whatever the shared store is missing from an app bundle:
-// pi-host itself (if the bundle's is newer), the runtime, the models and package.json.
+// pai-host itself (if the bundle's is newer), the runtime, the models and package.json.
 // Models already present with the right size are not copied again.
 func Install(bundle, app string) error {
 	bundle, _ = filepath.Abs(bundle)
@@ -30,6 +30,8 @@ func Install(bundle, app string) error {
 
 	cur, _ := readPackage(Home())
 	newer := cur == nil || compareVersions(bp.PackageVersion, cur.PackageVersion) > 0
+
+	adoptLegacy(bp) // reuse files from the store's old name instead of copying
 
 	// runtime
 	rtDst := homePath("runtime", bp.Runtime.ID)
@@ -59,7 +61,7 @@ func Install(bundle, app string) error {
 		}
 		src := filepath.Join(bundle, "models", m.File)
 		if !exists(src) {
-			continue // slim bundle: 'pi-host fetch' downloads it
+			continue // slim bundle: 'pai-host fetch' downloads it
 		}
 		logf("install: model %s from %s", m.File, bundle)
 		if err := copyFileVerified(src, dst, m.Size, m.SHA256); err != nil {
@@ -67,23 +69,23 @@ func Install(bundle, app string) error {
 		}
 	}
 
-	// pi-host itself and the manifest
+	// pai-host itself and the manifest
 	if newer {
-		self := filepath.Join(bundle, exeName("pi-host"))
+		self := filepath.Join(bundle, exeName("pai-host"))
 		if exists(self) {
-			dst := homePath("bin", exeName("pi-host"))
+			dst := homePath("bin", exeName("pai-host"))
 			if err := copyFileVerified(self, dst, 0, ""); err != nil {
 				// a running older host keeps the file locked on Windows; it is replaced next time
-				logf("install: could not replace pi-host (%v); keeping the old one", err)
+				logf("install: could not replace pai-host (%v); keeping the old one", err)
 			}
 		}
 		b, _ := json.MarshalIndent(bp, "", "  ")
 		if err := writeFileAtomic(homePath("package.json"), b); err != nil {
 			return err
 		}
-	} else if !exists(homePath("bin", exeName("pi-host"))) {
-		if self := filepath.Join(bundle, exeName("pi-host")); exists(self) {
-			copyFileVerified(self, homePath("bin", exeName("pi-host")), 0, "")
+	} else if !exists(homePath("bin", exeName("pai-host"))) {
+		if self := filepath.Join(bundle, exeName("pai-host")); exists(self) {
+			copyFileVerified(self, homePath("bin", exeName("pai-host")), 0, "")
 		}
 	}
 
@@ -133,6 +135,9 @@ func Fetch(bundle string, toBundle bool, opt FetchOptions) error {
 	if err != nil {
 		return errNotInstalled
 	}
+	if !toBundle {
+		adoptLegacy(p)
+	}
 	dir := homePath("models")
 	if toBundle {
 		if bundle == "" {
@@ -144,6 +149,9 @@ func Fetch(bundle string, toBundle bool, opt FetchOptions) error {
 	cands := []string{homePath("models")}
 	if bundle != "" {
 		cands = append(cands, filepath.Join(bundle, "models"))
+	}
+	if old := legacyHome(); old != "" {
+		cands = append(cands, filepath.Join(old, "models"))
 	}
 	if opt.From != "" {
 		cands = append([]string{opt.From}, cands...)
@@ -163,6 +171,9 @@ func Fetch(bundle string, toBundle bool, opt FetchOptions) error {
 	}
 	if toBundle {
 		rtDir, rtOthers = filepath.Join(bundle, "runtime", p.Runtime.ID), []string{homePath("runtime", p.Runtime.ID)}
+	}
+	if old := legacyHome(); old != "" {
+		rtOthers = append(rtOthers, filepath.Join(old, "runtime", p.Runtime.ID))
 	}
 	if err := fetchRuntimes(p, rtDir, rtOthers, opt); err != nil {
 		return err

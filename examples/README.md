@@ -1,6 +1,6 @@
 # Examples
 
-Small, runnable recipes for the common ways to use PackagedIntelligence. Each folder has a `README.md` (goal,
+Small, runnable recipes for the common ways to use P-AI. Each folder has a `README.md` (goal,
 which calls and why, pattern, pitfalls) and a program that checks its own results, so you can run it to confirm
 your setup and copy it as a starting point.
 
@@ -22,7 +22,7 @@ which SDK call fits which job and where the model needs code around it. The rule
 
 ## Running them
 
-You need a built bundle (see the main README, step 1). The examples look for `PI_BUNDLE`, then `dist\pi` in this
+You need a built bundle (see the main README, step 1). The examples look for `PAI_BUNDLE`, then `dist\pai` in this
 repository. They import the SDK from `sdk/python` if it is not pip-installed.
 
 ```powershell

@@ -3,14 +3,14 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading.Tasks;
-using PackagedIntelligence;
+using PAI;
 
-var bundle = args.Length > 0 ? args[0] : "dist/pi";
+var bundle = args.Length > 0 ? args[0] : "dist/pai";
 int fails = 0;
 void Check(string name, bool ok, string detail) { Console.WriteLine($"{(ok ? "PASS" : "FAIL")} {name}  [{detail}]"); if (!ok) fails++; }
 
 var sw = Stopwatch.StartNew();
-using var ai = await PiClient.ConnectAsync("csharp-demo", bundle);
+using var ai = await PaiClient.ConnectAsync("csharp-demo", bundle);
 Check("connect", await ai.IsHealthyAsync(), $"{sw.Elapsed.TotalSeconds:F1}s backend={ai.Backend} device={ai.Info.DeviceName} draft={ai.Info.Draft}");
 
 sw.Restart();
@@ -36,7 +36,7 @@ Check("choose", c.Option == "Arrests the player", $"{sw.ElapsedMilliseconds} ms:
 var doc = "The Model K2 kettle holds 1.7 litres. The warranty covers two years from the date of purchase.";
 var a1 = await ai.AnswerAsync("How long is the warranty?", doc);
 var a2 = await ai.AnswerAsync("What colour is the kettle?", doc);
-Check("answer", a1.Found && a2.Text == PiClient.NotInDocument, $"{a1.Text} | {a2.Text}");
+Check("answer", a1.Found && a2.Text == PaiClient.NotInDocument, $"{a1.Text} | {a2.Text}");
 
 var tools = "[{\"type\":\"function\",\"function\":{\"name\":\"create_reminder\",\"description\":\"Create a reminder\",\"parameters\":{\"type\":\"object\",\"properties\":{\"text\":{\"type\":\"string\"},\"date\":{\"type\":\"string\",\"description\":\"YYYY-MM-DD\"}},\"required\":[\"text\",\"date\"]}}}]";
 var now = new DateTime(2026, 11, 29, 10, 0, 0);

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using PackagedIntelligence;
+using PAI;
 
 namespace Examples.Shopkeeper
 {
@@ -39,8 +39,8 @@ namespace Examples.Shopkeeper
 
         static readonly string[] HaggleReactions = { "Accept the discount", "Offer half the discount", "Refuse politely" };
 
-        readonly PiClient ai;
-        public ShopkeeperBrain(PiClient ai) { this.ai = ai; }
+        readonly PaiClient ai;
+        public ShopkeeperBrain(PaiClient ai) { this.ai = ai; }
 
         public async Task<PurchaseIntent> UnderstandAsync(string playerLine, ShopState shop, CancellationToken ct = default)
         {

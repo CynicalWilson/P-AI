@@ -1,16 +1,16 @@
 # C# reference
 
-Namespace `PackagedIntelligence`. No dependencies; `netstandard2.1` and `net8.0`.
+Namespace `PAI`. No dependencies; `netstandard2.1` and `net8.0`.
 
-## `PiClient`
+## `PaiClient`
 
 ```csharp
-static Task<PiClient> ConnectAsync(string appId = null, string bundleDir = null, bool fetch = false,
+static Task<PaiClient> ConnectAsync(string appId = null, string bundleDir = null, bool fetch = false,
                                    TimeSpan? timeout = null, CancellationToken ct = default)
 ```
 
 Same meaning as the Python `connect` ([reference-python.md](reference-python.md)). Default bundle:
-`PI_BUNDLE`, else `<AppContext.BaseDirectory>\pi`. Throws `PiException`.
+`PAI_BUNDLE`, else `<AppContext.BaseDirectory>\pai`. Throws `PaiException`.
 
 | Method | Returns |
 | --- | --- |
@@ -25,7 +25,7 @@ Same meaning as the Python `connect` ([reference-python.md](reference-python.md)
 | `WarmAsync(ct)` | wakes a sleeping model |
 | `IsHealthyAsync(ct)` | `bool` |
 
-Properties: `Info` (`HostInfo`), `Backend`, `GroundDates` (default `true`). `PiClient` is thread-safe and
+Properties: `Info` (`HostInfo`), `Backend`, `GroundDates` (default `true`). `PaiClient` is thread-safe and
 `IDisposable`; keep one per app.
 
 `schema` and `tools` accept a JSON string, a `RawJson`, or MiniJson dictionaries/lists. Supported JSON Schema
@@ -60,10 +60,10 @@ booleans `bool`, null `null`. `AnswerResult.Evidence` is the sentence the model 
 `MiniJson.Parse(string)` → `Dictionary<string, object>` / `List<object>` / `string` / `double` / `bool` / `null`.
 `MiniJson.Write(object)` serializes those, plus any `IDictionary` / `IEnumerable`, numbers and `RawJson`.
 
-## `PiHost`
+## `PaiHost`
 
-Low-level: `PiHost.Home`, `PiHost.ReadHostFile()`, `PiHost.EnsureAsync(...)`, `PiHost.DefaultBundleDir()`.
+Low-level: `PaiHost.Home`, `PaiHost.ReadHostFile()`, `PaiHost.EnsureAsync(...)`, `PaiHost.DefaultBundleDir()`.
 
-## `PiException`
+## `PaiException`
 
 Thrown for every SDK failure. `Status` holds the HTTP status when the server rejected a request, else 0.
