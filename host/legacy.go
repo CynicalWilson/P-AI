@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 // legacyStore is the folder name of the shared store before the project was renamed to P-AI (up to v0.1.3).
@@ -21,7 +22,7 @@ func legacyHome() string {
 }
 
 // adoptLegacy hard-links models and runtimes the store is missing from the old store, so nothing is downloaded or
-// stored twice. The old store is left as it is: apps that ship a v0.1.x bundle still use it. Files that cannot be
+// stored twice. Models must match the manifest's sha256. The old store is left as it is: apps that ship a v0.1.x bundle still use it. Files that cannot be
 // linked are skipped; the caller then copies or downloads them as usual.
 func adoptLegacy(p *Package) {
 	old := legacyHome()
@@ -32,6 +33,12 @@ func adoptLegacy(p *Package) {
 		src, dst := filepath.Join(old, "models", m.File), homePath("models", m.File)
 		if fileSize(src) != m.Size {
 			continue
+		}
+		if m.SHA256 != "" { // once per upgrade; later installs find the model in the store
+			if h, err := fileSHA256(src); err != nil || !strings.EqualFold(h, m.SHA256) {
+				logf("adopt: model %s in %s does not match the manifest, not used (sha256 %s, error %v)", m.File, old, h, err)
+				continue
+			}
 		}
 		os.MkdirAll(filepath.Dir(dst), 0o755)
 		os.Remove(dst) // a file of the wrong size
