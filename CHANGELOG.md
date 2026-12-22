@@ -2,7 +2,7 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/) (0.x: anything may change).
 
-## 0.2.1 (unreleased)
+## 0.2.1 (2026-12-23)
 
 - pai-host checks the sha256 of models in the old PackagedIntelligence store before reusing them. 0.2.0 only checked
   the size, so a damaged file of the right size was accepted. A model that fails is copied or downloaded instead.
