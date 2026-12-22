@@ -1,6 +1,9 @@
 package main
 
 import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"os"
 	"path/filepath"
 	"testing"
@@ -72,6 +75,33 @@ func TestLegacyModelOfWrongSizeIsIgnored(t *testing.T) {
 	}
 	if len(missingModels(p)) != 1 {
 		t.Error("a model of the wrong size must not be adopted")
+	}
+}
+
+func TestLegacyModelWithWrongHashIsReplacedFromBundle(t *testing.T) {
+	old, bundle, _ := legacyFixture(t)
+	good := []byte("RIGHT")
+	sum := sha256.Sum256(good)
+	b, _ := os.ReadFile(filepath.Join(bundle, "package.json"))
+	b = bytes.Replace(b, []byte(`"size":5`), []byte(`"size":5,"sha256":"`+hex.EncodeToString(sum[:])+`"`), 1)
+	os.WriteFile(filepath.Join(bundle, "package.json"), b, 0o644)
+	os.MkdirAll(filepath.Join(bundle, "models"), 0o755)
+	os.WriteFile(filepath.Join(bundle, "models", "m.gguf"), good, 0o644)
+	os.WriteFile(filepath.Join(old, "models", "m.gguf"), []byte("WRONG"), 0o644)
+	if err := Install(bundle, ""); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(homePath("models", "m.gguf")); string(got) != "RIGHT" {
+		t.Errorf("store has %q, want the bundle's model", got)
+	}
+	// With a matching hash the old file is linked.
+	os.Remove(homePath("models", "m.gguf"))
+	os.WriteFile(filepath.Join(old, "models", "m.gguf"), good, 0o644)
+	if err := Install(bundle, ""); err != nil {
+		t.Fatal(err)
+	}
+	if !sameFile(t, filepath.Join(old, "models", "m.gguf"), homePath("models", "m.gguf")) {
+		t.Error("a model with the right hash should be linked")
 	}
 }
 

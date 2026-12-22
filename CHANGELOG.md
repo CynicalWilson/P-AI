@@ -2,6 +2,11 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/) (0.x: anything may change).
 
+## 0.2.1 (unreleased)
+
+- pai-host checks the sha256 of models in the old PackagedIntelligence store before reusing them. 0.2.0 only checked
+  the size, so a damaged file of the right size was accepted. A model that fails is copied or downloaded instead.
+
 ## 0.2.0 (2026-12-22)
 
 The project is now called **P-AI** (Packaged Artificial Intelligence). Entries below use the old names.
