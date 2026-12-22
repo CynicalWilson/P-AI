@@ -2,7 +2,7 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/) (0.x: anything may change).
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-22)
 
 The project is now called **P-AI** (Packaged Artificial Intelligence). Entries below use the old names.
 
