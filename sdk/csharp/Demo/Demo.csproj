@@ -6,6 +6,6 @@
     <Nullable>disable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\PackagedIntelligence\PackagedIntelligence.csproj" />
+    <ProjectReference Include="..\PAI\PAI.csproj" />
   </ItemGroup>
 </Project>

@@ -1,11 +1,11 @@
 # Licence texts
 
-These files are copied into every bundle (`pi/LICENSES/`) so that the licence text travels with the
+These files are copied into every bundle (`pai/LICENSES/`) so that the licence text travels with the
 components it covers. [NOTICE.md](../NOTICE.md) says which component uses which licence.
 
 | File | Covers |
 | --- | --- |
-| `Apache-2.0.txt` | PackagedIntelligence itself (pi-host, SDKs), the Gemma 4 E2B weights (Google), and the multi-token-prediction head derived from them |
+| `Apache-2.0.txt` | P-AI itself (pai-host, SDKs), the Gemma 4 E2B weights (Google), and the multi-token-prediction head derived from them |
 | `llama.cpp-MIT.txt` | llama.cpp / ggml (`llama-server.exe` and the `ggml*.dll` / `llama*.dll` libraries) |
 | `nlohmann-json-MIT.txt` | JSON for Modern C++, compiled into `llama-server.exe` |
 

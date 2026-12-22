@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace PackagedIntelligence
+namespace PAI
 {
     /// <summary>Connection details written by the running host (host.json).</summary>
     public sealed class HostInfo
@@ -30,19 +30,19 @@ namespace PackagedIntelligence
         }
     }
 
-    /// <summary>Finds, installs and starts the shared host by calling pi-host.</summary>
-    public static class PiHost
+    /// <summary>Finds, installs and starts the shared host by calling pai-host.</summary>
+    public static class PaiHost
     {
-        static readonly string Exe = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "pi-host.exe" : "pi-host";
+        static readonly string Exe = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "pai-host.exe" : "pai-host";
 
-        /// <summary>The shared store: PI_HOME, else %LOCALAPPDATA%\PackagedIntelligence.</summary>
+        /// <summary>The shared store: PAI_HOME, else %LOCALAPPDATA%\P-AI.</summary>
         public static string Home
         {
             get
             {
-                var h = Environment.GetEnvironmentVariable("PI_HOME");
+                var h = Environment.GetEnvironmentVariable("PAI_HOME");
                 if (!string.IsNullOrEmpty(h)) return h;
-                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PackagedIntelligence");
+                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "P-AI");
             }
         }
 
@@ -82,12 +82,12 @@ namespace PackagedIntelligence
             return sb.Append('\\', bs * 2).Append('"').ToString();
         }
 
-        /// <summary>PI_BUNDLE, else a "pi" folder next to the app's executable, if present.</summary>
+        /// <summary>PAI_BUNDLE, else a "pai" folder next to the app's executable, if present.</summary>
         public static string DefaultBundleDir()
         {
-            var env = Environment.GetEnvironmentVariable("PI_BUNDLE");
+            var env = Environment.GetEnvironmentVariable("PAI_BUNDLE");
             if (!string.IsNullOrEmpty(env)) return env;
-            var dir = Path.Combine(AppContext.BaseDirectory, "pi");
+            var dir = Path.Combine(AppContext.BaseDirectory, "pai");
             return File.Exists(Path.Combine(dir, "package.json")) ? dir : null;
         }
 
@@ -105,8 +105,8 @@ namespace PackagedIntelligence
             if (bundleDir != null && File.Exists(Path.Combine(bundleDir, Exe))) exe = Path.Combine(bundleDir, Exe);
             else if (File.Exists(Path.Combine(Home, "bin", Exe))) exe = Path.Combine(Home, "bin", Exe);
             if (exe == null)
-                throw new PiException("pi-host not found. Ship the 'pi' bundle with your app and pass bundleDir, " +
-                                      "or install PackagedIntelligence once with 'pi-host install --bundle <dir>'.");
+                throw new PaiException("pai-host not found. Ship the 'pai' bundle with your app and pass bundleDir, " +
+                                      "or install P-AI once with 'pai-host install --bundle <dir>'.");
 
             var psi = new ProcessStartInfo(exe)
             {
@@ -121,7 +121,7 @@ namespace PackagedIntelligence
             if (fetch) Arg("--fetch");
             psi.Arguments = string.Join(" ", args.ConvertAll(Quote));
 
-            using var p = Process.Start(psi) ?? throw new PiException("could not start pi-host");
+            using var p = Process.Start(psi) ?? throw new PaiException("could not start pai-host");
             var stdout = p.StandardOutput.ReadToEndAsync();
             var stderr = p.StandardError.ReadToEndAsync();
             using (ct.Register(() => { try { p.Kill(); } catch { } }))
@@ -129,15 +129,15 @@ namespace PackagedIntelligence
             if (p.ExitCode != 0)
             {
                 var err = (await stderr.ConfigureAwait(false)).Trim();
-                throw new PiException(string.IsNullOrEmpty(err) ? "pi-host exited with " + p.ExitCode : err);
+                throw new PaiException(string.IsNullOrEmpty(err) ? "pai-host exited with " + p.ExitCode : err);
             }
             return HostInfo.From((Dictionary<string, object>)MiniJson.Parse(await stdout.ConfigureAwait(false)));
         }
     }
 
-    public class PiException : Exception
+    public class PaiException : Exception
     {
         public int Status { get; }
-        public PiException(string message, int status = 0) : base(message) { Status = status; }
+        public PaiException(string message, int status = 0) : base(message) { Status = status; }
     }
 }

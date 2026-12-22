@@ -3,8 +3,8 @@
 **Goal:** a shop NPC that understands what the player wants, decides how to react to haggling, and speaks a
 line, while prices and gold stay in game code. One brain class, used by a console test and a Unity script.
 
-**Run (console):** `dotnet run --project examples\08-csharp-shopkeeper -- <path to pi bundle>`
-(defaults to `PI_BUNDLE`, then `dist\pi` in this repo)
+**Run (console):** `dotnet run --project examples\08-csharp-shopkeeper -- <path to pai bundle>`
+(defaults to `PAI_BUNDLE`, then `dist\pai` in this repo)
 
 | File | What it is |
 | --- | --- |
@@ -25,9 +25,9 @@ line, while prices and gold stay in game code. One brain class, used by a consol
 
 ## Unity setup
 
-1. Copy `sdk/csharp/PackagedIntelligence/*.cs` to `Assets/Plugins/PackagedIntelligence/`.
+1. Copy `sdk/csharp/PAI/*.cs` to `Assets/Plugins/PAI/`.
 2. Copy `ShopkeeperBrain.cs` and `Unity/ShopkeeperNpc.cs` into `Assets/Scripts/`.
-3. Put the bundle in `Assets/StreamingAssets/pi/`.
+3. Put the bundle in `Assets/StreamingAssets/pai/`.
 4. Add `AIService` to a bootstrap object; add `ShopkeeperNpc` to the NPC with a trigger collider, a `Text`
    and an `InputField`, and call `OnPlayerSubmit` from the input's submit event.
 

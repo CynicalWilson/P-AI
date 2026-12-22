@@ -6,13 +6,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 try:
-    import packaged_intelligence as pi
+    import pai
 except ImportError:  # running from a clone without pip install
     sys.path.insert(0, str(ROOT / "sdk" / "python"))
-    import packaged_intelligence as pi
+    import pai
 
-# The bundle: PI_BUNDLE, else the one build_bundle.py writes to dist\pi in this repo.
-BUNDLE = os.environ.get("PI_BUNDLE") or str(ROOT / "dist" / "pi")
+# The bundle: PAI_BUNDLE, else the one build_bundle.py writes to dist\pai in this repo.
+BUNDLE = os.environ.get("PAI_BUNDLE") or str(ROOT / "dist" / "pai")
 
 TOOLS = [
     {"type": "function", "function": {
@@ -66,7 +66,7 @@ def run(ai, request, now):
 
 
 def main():
-    ai = pi.connect(app_id="pi-examples", bundle_dir=BUNDLE)
+    ai = pai.connect(app_id="pai-examples", bundle_dir=BUNDLE)
     now = dt.datetime(2026, 11, 30, 14, 5)   # Monday. Pinned so the checks below are repeatable.
     cases = [("Remind me to call the dentist on Friday", "create_reminder", {"date": "2026-12-04"}),
              ("remind me to take out the bins tomorrow at 7", "create_reminder", {"date": "2026-12-01"}),

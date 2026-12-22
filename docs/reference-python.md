@@ -1,20 +1,20 @@
 # Python reference
 
-`import packaged_intelligence as pi` — standard library only, Python 3.9+.
+`import pai` — standard library only, Python 3.9+.
 
-## `pi.connect(app_id=None, bundle_dir=None, *, timeout=180, fetch=False, ground_dates=True) -> Client`
+## `pai.connect(app_id=None, bundle_dir=None, *, timeout=180, fetch=False, ground_dates=True) -> Client`
 
 Finds the shared host, installing from `bundle_dir` and starting it if needed.
 
 | Argument | Meaning |
 | --- | --- |
 | `app_id` | Stable id for your app. Registers it in the store so uninstalling other apps keeps the model. |
-| `bundle_dir` | Your shipped `pi` folder. Default: `PI_BUNDLE`, else `pi` next to the program. With no bundle, an already running host is used. |
+| `bundle_dir` | Your shipped `pai` folder. Default: `PAI_BUNDLE`, else `pai` next to the program. With no bundle, an already running host is used. |
 | `timeout` | Seconds to wait for the model to load. |
 | `fetch` | Download missing models (slim bundles) instead of failing. |
 | `ground_dates` | Resolve relative dates in user messages (see [prompting-gemma.md](prompting-gemma.md#dates)). |
 
-Raises `pi.HostUnavailable` with a readable reason when it cannot.
+Raises `pai.HostUnavailable` with a readable reason when it cannot.
 
 ## `Client`
 
@@ -28,7 +28,7 @@ off for this call. `**extra` goes to llama-server unchanged (`top_p`, `seed`, `r
 ### `json(prompt=None, schema=None, *, messages=None, system=None, max_tokens=1024, temperature=0.0, today=None, **extra)`
 
 Returns the parsed JSON value. With `schema` (a JSON Schema dict) the output is grammar-constrained to it.
-Raises `PIError` if the reply was cut off by `max_tokens`.
+Raises `PAIError` if the reply was cut off by `max_tokens`.
 
 #### JSON Schema support
 
@@ -98,15 +98,15 @@ Raw `/completion` call: no chat template, full control (`n_predict`, `grammar`, 
 
 | Function | Meaning |
 | --- | --- |
-| `pi.ground_dates(text, now=None)` | the grounding the client applies, usable on its own |
-| `pi.find_dates(text, now=None)` | list of `(start, end, text, date_or_datetime, is_offset)` |
-| `pi.today_line(now=None)` | `"Today is Sunday, 2026-11-29, 14:00."` |
-| `pi.home()` | path of the shared store |
+| `pai.ground_dates(text, now=None)` | the grounding the client applies, usable on its own |
+| `pai.find_dates(text, now=None)` | list of `(start, end, text, date_or_datetime, is_offset)` |
+| `pai.today_line(now=None)` | `"Today is Sunday, 2026-11-29, 14:00."` |
+| `pai.home()` | path of the shared store |
 
 ## Errors
 
 | Exception | When |
 | --- | --- |
-| `pi.PIError` | base class; also invalid arguments and cut-off JSON |
-| `pi.HostUnavailable` | the host cannot be found, installed, started or reached |
-| `pi.RequestFailed` | the server returned an HTTP error (`.status`, `.message`) |
+| `pai.PAIError` | base class; also invalid arguments and cut-off JSON |
+| `pai.HostUnavailable` | the host cannot be found, installed, started or reached |
+| `pai.RequestFailed` | the server returned an HTTP error (`.status`, `.message`) |

@@ -10,7 +10,7 @@ from typing import Any, Dict, Iterator, List, Optional, Sequence, Union
 
 from . import host as _host
 from .dates import ground_dates, today_line
-from .errors import HostUnavailable, PIError, RequestFailed
+from .errors import HostUnavailable, PAIError, RequestFailed
 
 Messages = List[Dict[str, Any]]
 NOT_IN_DOCUMENT = "NOT_IN_DOCUMENT"
@@ -48,7 +48,7 @@ def connect(app_id: Optional[str] = None, bundle_dir=None, *, timeout: float = 1
     """Find (or install and start) the shared host and return a Client.
 
     app_id      a stable id for your app; registers it so uninstalling another app keeps the model.
-    bundle_dir  the 'pi' folder you ship with your app (pi-host + package.json + runtime + models).
+    bundle_dir  the 'pai' folder you ship with your app (pai-host + package.json + runtime + models).
     fetch       download missing models (slim installs) instead of failing.
     """
     info = _host.ensure(app_id, bundle_dir, timeout=timeout, fetch=fetch)
@@ -113,7 +113,7 @@ class Client:
         if prompt is not None:
             msgs.append({"role": "user", "content": prompt})
         if not msgs:
-            raise PIError("give a prompt or messages")
+            raise PAIError("give a prompt or messages")
         sys_parts = []
         if system:
             sys_parts.append(system)
@@ -182,8 +182,8 @@ class Client:
             return json.loads(text)
         except ValueError:
             if r["choices"][0].get("finish_reason") == "length":
-                raise PIError(f"JSON reply was cut off at max_tokens={max_tokens}; raise max_tokens") from None
-            raise PIError(f"model returned invalid JSON: {text[:200]}") from None
+                raise PAIError(f"JSON reply was cut off at max_tokens={max_tokens}; raise max_tokens") from None
+            raise PAIError(f"model returned invalid JSON: {text[:200]}") from None
 
     def choose(self, question: str, options: Sequence[str], *, context: Optional[str] = None,
                system: Optional[str] = None) -> Choice:
@@ -191,7 +191,7 @@ class Client:
         probability for every option. Use it for routing, classification and NPC decisions.
         ~20-30 ms on a GPU, ~150 ms on CPU."""
         if not 2 <= len(options) <= 26:
-            raise PIError("choose() needs 2 to 26 options")
+            raise PAIError("choose() needs 2 to 26 options")
         opts = "\n".join(f"{LETTERS[i]}) {o}" for i, o in enumerate(options))
         user = (f"{context}\n\n" if context else "") + f"Question: {question}\nOptions:\n{opts}\n\nAnswer with the letter of the best option only."
         msgs = self._messages(user, None, system, None)

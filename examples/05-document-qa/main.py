@@ -5,13 +5,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 try:
-    import packaged_intelligence as pi
+    import pai
 except ImportError:  # running from a clone without pip install
     sys.path.insert(0, str(ROOT / "sdk" / "python"))
-    import packaged_intelligence as pi
+    import pai
 
-# The bundle: PI_BUNDLE, else the one build_bundle.py writes to dist\pi in this repo.
-BUNDLE = os.environ.get("PI_BUNDLE") or str(ROOT / "dist" / "pi")
+# The bundle: PAI_BUNDLE, else the one build_bundle.py writes to dist\pai in this repo.
+BUNDLE = os.environ.get("PAI_BUNDLE") or str(ROOT / "dist" / "pai")
 
 MANUAL = """KettleOne K2 - User manual
 Capacity: 1.7 litres. Power: 2200 W. Boils 1 litre in about 3 minutes.
@@ -27,7 +27,7 @@ def ask(ai, question):
 
 
 def main():
-    ai = pi.connect(app_id="pi-examples", bundle_dir=BUNDLE)
+    ai = pai.connect(app_id="pai-examples", bundle_dir=BUNDLE)
     cases = [("How long is the warranty?", True),
              ("Can I wash it in the dishwasher?", True),
              ("How often should I descale it?", True),
@@ -38,7 +38,7 @@ def main():
         print(f"Q: {q}\nA: {a.text}\n   evidence: {a.evidence!r}\n")
         assert a.found == should_find, (q, a)
         if not a.found:
-            assert a.text == pi.NOT_IN_DOCUMENT
+            assert a.text == pai.NOT_IN_DOCUMENT
     print("OK")
 
 

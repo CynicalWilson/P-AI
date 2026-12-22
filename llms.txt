@@ -1,7 +1,7 @@
-# PackagedIntelligence
+# P-AI (Packaged Artificial Intelligence)
 
 > A local LLM (Google Gemma 4 E2B, 4-bit QAT, with a multi-token-prediction speed head) that ships inside
-> Windows apps and games. A shared host program, pi-host, runs a pinned llama.cpp server on 127.0.0.1 and picks
+> Windows apps and games. A shared host program, pai-host, runs a pinned llama.cpp server on 127.0.0.1 and picks
 > CUDA, Vulkan or CPU by itself. Python and C# SDKs (no dependencies) add schema-enforced JSON, one-pass
 > decisions with probabilities, document answers with an evidence check, function calling, and relative-date
 > resolution. Any other language uses the HTTP API. Windows x64 only.
@@ -37,7 +37,7 @@ Rule of thumb: let the model do language; let code do arithmetic, dates and form
 ## Optional
 
 - [Concepts](docs/concepts.md): host, shared store, bundles, backend choice
-- [pi-host reference](docs/pi-host.md): CLI, package.json, host.json, environment variables, logs
+- [pai-host reference](docs/pai-host.md): CLI, package.json, host.json, environment variables, logs
 - [Troubleshooting](docs/troubleshooting.md)
 - [Performance](docs/performance.md)
 - [Building and testing](docs/building.md)

@@ -3,16 +3,16 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using Examples.Shopkeeper;
-using PackagedIntelligence;
+using PAI;
 
 static class Program
 {
     static async Task<int> Main(string[] args)
     {
         string bundle = args.Length > 0 ? args[0]
-            : Environment.GetEnvironmentVariable("PI_BUNDLE")
-              ?? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "dist", "pi"));
-        using var ai = await PiClient.ConnectAsync("pi-examples", bundle);
+            : Environment.GetEnvironmentVariable("PAI_BUNDLE")
+              ?? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "dist", "pai"));
+        using var ai = await PaiClient.ConnectAsync("pai-examples", bundle);
         Console.WriteLine($"backend: {ai.Backend}");
         await ai.WarmAsync();
 

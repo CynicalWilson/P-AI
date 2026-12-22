@@ -1,4 +1,4 @@
-// pi-host: installs, starts and supervises the shared PackagedIntelligence model host
+// pai-host: installs, starts and supervises the shared P-AI model host
 // (a pinned llama-server running Gemma 4 E2B on 127.0.0.1) so that many apps can share one model.
 package main
 
@@ -10,29 +10,29 @@ import (
 	"time"
 )
 
-// Version of pi-host and of the package format it understands.
-const Version = "0.1.3"
+// Version of pai-host and of the package format it understands.
+const Version = "0.2.0"
 
 // APIVersion is the app-facing contract version written to host.json.
 const APIVersion = 1
 
 func usage() {
-	fmt.Fprint(os.Stderr, `pi-host `+Version+` - shared local model host for PackagedIntelligence
+	fmt.Fprint(os.Stderr, `pai-host `+Version+` - shared local model host for P-AI
 
 Usage:
-  pi-host ensure   [--bundle DIR] [--app ID] [--fetch] [--timeout S] install from bundle if needed, start host, print host.json
-  pi-host install  --bundle DIR [--app ID]                         copy runtime/models from an app bundle into the shared store
-  pi-host fetch    [--bundle DIR] [--to-bundle] [--from DIR] [--cuda]   download missing models (and the CUDA runtime if the bundle left it out)
-  pi-host serve                                                    run the host in the foreground (normally started by ensure)
-  pi-host status   [--show-token]                                  print host.json (token hidden) and health
-  pi-host stop                                                     stop the running host
-  pi-host doctor   [--bundle DIR] [--verify]                       check store and bundle, list devices, show the backend that would be chosen
-  pi-host uninstall --app ID [--purge]                             unregister an app; --purge removes models/runtime if no app is left
-  pi-host version
+  pai-host ensure   [--bundle DIR] [--app ID] [--fetch] [--timeout S] install from bundle if needed, start host, print host.json
+  pai-host install  --bundle DIR [--app ID]                         copy runtime/models from an app bundle into the shared store
+  pai-host fetch    [--bundle DIR] [--to-bundle] [--from DIR] [--cuda]   download missing models (and the CUDA runtime if the bundle left it out)
+  pai-host serve                                                    run the host in the foreground (normally started by ensure)
+  pai-host status   [--show-token]                                  print host.json (token hidden) and health
+  pai-host stop                                                     stop the running host
+  pai-host doctor   [--bundle DIR] [--verify]                       check store and bundle, list devices, show the backend that would be chosen
+  pai-host uninstall --app ID [--purge]                             unregister an app; --purge removes models/runtime if no app is left
+  pai-host version
 
 Environment:
-  PI_HOME      shared store (default %LOCALAPPDATA%\PackagedIntelligence)
-  PI_BACKEND   force backend: auto | cuda | vulkan | cpu
+  PAI_HOME     shared store (default %LOCALAPPDATA%\P-AI)
+  PAI_BACKEND  force backend: auto | cuda | vulkan | cpu
 `)
 }
 
@@ -69,7 +69,7 @@ func main() {
 		os.Exit(2)
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "pi-host:", err)
+		fmt.Fprintln(os.Stderr, "pai-host:", err)
 		os.Exit(1)
 	}
 }

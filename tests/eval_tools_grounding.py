@@ -12,18 +12,18 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "sdk" / "python"))
 ap = argparse.ArgumentParser()
 ap.add_argument("--bench", required=True)
-ap.add_argument("--bundle", default=str(ROOT / "dist" / "pi"))
+ap.add_argument("--bundle", default=str(ROOT / "dist" / "pai"))
 ap.add_argument("--home", default=str(ROOT / ".test-home"))
 a = ap.parse_args()
-os.environ.setdefault("PI_HOME", a.home)
+os.environ.setdefault("PAI_HOME", a.home)
 sys.path.insert(0, a.bench)
 from scoring import value_eq  # noqa: E402
-import packaged_intelligence as pi  # noqa: E402
+import pai  # noqa: E402
 
 E = Path(a.bench) / "evals"
 tools = json.loads((E / "tools_schema.json").read_text(encoding="utf-8"))
 items = [json.loads(l) for l in (E / "tools.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
-ai = pi.connect(app_id="eval", bundle_dir=a.bundle)
+ai = pai.connect(app_id="eval", bundle_dir=a.bundle)
 SYS = "You are the assistant built into a desktop app. Use a tool when the user's request needs one; otherwise answer normally."
 
 

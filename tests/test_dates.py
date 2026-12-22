@@ -4,7 +4,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "sdk" / "python"))
-from packaged_intelligence.dates import ground_dates  # noqa: E402
+from pai.dates import ground_dates  # noqa: E402
 
 NOW = date(2026, 11, 29)  # a Sunday
 

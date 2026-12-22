@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   host:
-    name: pi-host (Go)
+    name: pai-host (Go)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,14 +26,14 @@ jobs:
         run: go test ./...
       - name: Build for Windows x64
         working-directory: host
-        run: GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o ../dist/pi-host.exe .
+        run: GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o ../dist/pai-host.exe .
       - name: Build for Linux x64
         working-directory: host
-        run: go build -trimpath -o ../dist/pi-host .
+        run: go build -trimpath -o ../dist/pai-host .
       - uses: actions/upload-artifact@v4
         with:
-          name: pi-host-windows-x64
-          path: dist/pi-host.exe
+          name: pai-host-windows-x64
+          path: dist/pai-host.exe
           retention-days: 14
 
   python:
@@ -64,7 +64,7 @@ jobs:
         with:
           dotnet-version: "8.0.x"
       - name: Build SDK (netstandard2.1 + net8.0)
-        run: dotnet build sdk/csharp/PackagedIntelligence -c Release
+        run: dotnet build sdk/csharp/PAI -c Release
       - name: Build demo and shopkeeper example
         run: |
           dotnet build sdk/csharp/Demo -c Release

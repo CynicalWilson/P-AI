@@ -1,13 +1,13 @@
 # Quickstart: Python
 
-You need Windows x64, Python 3.9 or newer, and a bundle (the `pi` folder). No pip packages are required.
+You need Windows x64, Python 3.9 or newer, and a bundle (the `pai` folder). No pip packages are required.
 
 ## 1. Get a bundle
 
-Either copy a built `pi` folder from a release, or build one ([building.md](building.md)):
+Either copy a built `pai` folder from a release, or build one ([building.md](building.md)):
 
 ```powershell
-python tools\build_bundle.py --out dist\pi    # downloads runtimes and models once (3.45 GB), builds pi-host
+python tools\build_bundle.py --out dist\pai    # downloads runtimes and models once (3.45 GB), builds pai-host
 ```
 
 Pass `--model main=… --model draft=…` only to build from model files you already have (offline builds).
@@ -15,15 +15,15 @@ Pass `--model main=… --model draft=…` only to build from model files you alr
 ## 2. Install the SDK
 
 ```powershell
-pip install .\sdk\python          # or copy sdk/python/packaged_intelligence into your project
+pip install .\sdk\python          # or copy sdk/python/pai into your project
 ```
 
 ## 3. Connect
 
 ```python
-import packaged_intelligence as pi
+import pai
 
-ai = pi.connect(app_id="my-app", bundle_dir=r"dist\pi")
+ai = pai.connect(app_id="my-app", bundle_dir=r"dist\pai")
 print(ai.backend)        # 'cuda', 'vulkan' or 'cpu'
 ```
 
@@ -33,8 +33,8 @@ The first `connect` on a PC copies about 3.5 GB into the shared store and starts
 `app_id` is any stable id for your app. Keep it the same across versions: it is how the store knows the model
 is still in use when another app is uninstalled.
 
-If you ship your app with the bundle at `<your app folder>\pi`, you can leave `bundle_dir` out; the SDK looks
-there and in the `PI_BUNDLE` environment variable.
+If you ship your app with the bundle at `<your app folder>\pai`, you can leave `bundle_dir` out; the SDK looks
+there and in the `PAI_BUNDLE` environment variable.
 
 ## 4. Use it
 
@@ -81,14 +81,14 @@ for call in ai.call_tools("Remind me to call the dentist on Friday", tools):
 
 ```python
 try:
-    ai = pi.connect(app_id="my-app", bundle_dir="pi")
-except pi.HostUnavailable as e:
+    ai = pai.connect(app_id="my-app", bundle_dir="pai")
+except pai.HostUnavailable as e:
     # bundle missing, model not installed, or the host could not start; the message says which
     disable_ai_features(str(e))
 ```
 
 During use, a crashed or restarted host is handled for you: the client reconnects once and retries.
-`pi.RequestFailed` means the server rejected a request (for example a prompt longer than the context).
+`pai.RequestFailed` means the server rejected a request (for example a prompt longer than the context).
 
 ## Next
 

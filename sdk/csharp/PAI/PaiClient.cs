@@ -9,7 +9,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace PackagedIntelligence
+namespace PAI
 {
     public sealed class ChatMessage
     {
@@ -61,13 +61,13 @@ namespace PackagedIntelligence
     }
 
     /// <summary>
-    /// Client for the shared PackagedIntelligence host. Thread-safe; create one per app and keep it.
+    /// Client for the shared P-AI host. Thread-safe; create one per app and keep it.
     /// <code>
-    /// var ai = await PiClient.ConnectAsync("my-game", bundleDir: "pi");
+    /// var ai = await PaiClient.ConnectAsync("my-game", bundleDir: "pai");
     /// string line = await ai.ChatAsync("Can you fix my sword?", new ChatOptions { System = "You are Brenna, a blacksmith." });
     /// </code>
     /// </summary>
-    public sealed class PiClient : IDisposable
+    public sealed class PaiClient : IDisposable
     {
         public const string NotInDocument = "NOT_IN_DOCUMENT";
         const string Letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -82,21 +82,21 @@ namespace PackagedIntelligence
         /// <summary>Resolve relative dates in user text before the model sees them (default on).</summary>
         public bool GroundDates { get; set; } = true;
 
-        PiClient(HttpClient http, HostInfo info, string appId, string bundleDir)
+        PaiClient(HttpClient http, HostInfo info, string appId, string bundleDir)
         {
             this.http = http; Info = info; this.appId = appId; this.bundleDir = bundleDir;
         }
 
         /// <summary>Find, install (from bundleDir) and start the shared host, then return a client.</summary>
-        public static async Task<PiClient> ConnectAsync(string appId = null, string bundleDir = null, bool fetch = false,
+        public static async Task<PaiClient> ConnectAsync(string appId = null, string bundleDir = null, bool fetch = false,
                                                         TimeSpan? timeout = null, CancellationToken ct = default)
         {
             var http = new HttpClient(new HttpClientHandler { UseProxy = false }) { Timeout = TimeSpan.FromMinutes(10) };
-            var info = await PiHost.EnsureAsync(http, appId, bundleDir, fetch, timeout ?? TimeSpan.FromSeconds(180), ct).ConfigureAwait(false);
-            return new PiClient(http, info, appId, bundleDir);
+            var info = await PaiHost.EnsureAsync(http, appId, bundleDir, fetch, timeout ?? TimeSpan.FromSeconds(180), ct).ConfigureAwait(false);
+            return new PaiClient(http, info, appId, bundleDir);
         }
 
-        public Task<bool> IsHealthyAsync(CancellationToken ct = default) => PiHost.IsHealthyAsync(http, Info, ct);
+        public Task<bool> IsHealthyAsync(CancellationToken ct = default) => PaiHost.IsHealthyAsync(http, Info, ct);
 
         /// <summary>Wake the model if the host put it to sleep after being idle (sleep frees most of its VRAM;
         /// waking takes ~1.5 s). Call it when a scene that will use the model loads.</summary>
@@ -131,7 +131,7 @@ namespace PackagedIntelligence
                 resp.Dispose();
                 string msg = text;
                 try { msg = (string)((Dictionary<string, object>)((Dictionary<string, object>)MiniJson.Parse(text))["error"])["message"]; } catch { }
-                throw new PiException($"HTTP {(int)resp.StatusCode}: {msg}", (int)resp.StatusCode);
+                throw new PaiException($"HTTP {(int)resp.StatusCode}: {msg}", (int)resp.StatusCode);
             }
             return resp;
         }
@@ -142,7 +142,7 @@ namespace PackagedIntelligence
             try
             {
                 if (Info != stale) return; // another caller already reconnected
-                Info = await PiHost.EnsureAsync(http, appId, bundleDir, false, TimeSpan.FromSeconds(180), ct).ConfigureAwait(false);
+                Info = await PaiHost.EnsureAsync(http, appId, bundleDir, false, TimeSpan.FromSeconds(180), ct).ConfigureAwait(false);
             }
             finally { reconnectLock.Release(); }
         }
@@ -158,7 +158,7 @@ namespace PackagedIntelligence
         {
             var msgs = new List<ChatMessage>((messages ?? Array.Empty<ChatMessage>()).Select(m => new ChatMessage(m.Role, m.Content)));
             if (prompt != null) msgs.Add(ChatMessage.User(prompt));
-            if (msgs.Count == 0) throw new PiException("give a prompt or messages");
+            if (msgs.Count == 0) throw new PaiException("give a prompt or messages");
             var sys = new List<string>();
             if (!string.IsNullOrEmpty(o.System)) sys.Add(o.System);
             if (o.GroundDates ?? GroundDates)
@@ -251,7 +251,7 @@ namespace PackagedIntelligence
             var r = await PostAsync("/v1/chat/completions", body, ct).ConfigureAwait(false);
             var msg = FirstMessage(r, out var finish);
             var text = msg.TryGetValue("content", out var c) ? c as string ?? "" : "";
-            if (finish == "length") throw new PiException($"JSON reply was cut off at MaxTokens={o.MaxTokens}; raise MaxTokens");
+            if (finish == "length") throw new PaiException($"JSON reply was cut off at MaxTokens={o.MaxTokens}; raise MaxTokens");
             return text;
         }
 
@@ -261,7 +261,7 @@ namespace PackagedIntelligence
         {
             var text = await JsonStringAsync(prompt, schema, options, messages, ct).ConfigureAwait(false);
             try { return (Dictionary<string, object>)MiniJson.Parse(text); }
-            catch (Exception e) { throw new PiException("model returned invalid JSON: " + e.Message); }
+            catch (Exception e) { throw new PaiException("model returned invalid JSON: " + e.Message); }
         }
 
         /// <summary>Pick one of 2-26 options in one forward pass (no generation), with a probability per option.
@@ -269,7 +269,7 @@ namespace PackagedIntelligence
         public async Task<Choice> ChooseAsync(string question, IList<string> options, string context = null, string system = null,
                                               CancellationToken ct = default)
         {
-            if (options == null || options.Count < 2 || options.Count > 26) throw new PiException("ChooseAsync needs 2 to 26 options");
+            if (options == null || options.Count < 2 || options.Count > 26) throw new PaiException("ChooseAsync needs 2 to 26 options");
             var sb = new StringBuilder();
             if (!string.IsNullOrEmpty(context)) sb.Append(context).Append("\n\n");
             sb.Append("Question: ").Append(question).Append("\nOptions:\n");

@@ -5,13 +5,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 try:
-    import packaged_intelligence as pi
+    import pai
 except ImportError:  # running from a clone without pip install
     sys.path.insert(0, str(ROOT / "sdk" / "python"))
-    import packaged_intelligence as pi
+    import pai
 
-# The bundle: PI_BUNDLE, else the one build_bundle.py writes to dist\pi in this repo.
-BUNDLE = os.environ.get("PI_BUNDLE") or str(ROOT / "dist" / "pi")
+# The bundle: PAI_BUNDLE, else the one build_bundle.py writes to dist\pai in this repo.
+BUNDLE = os.environ.get("PAI_BUNDLE") or str(ROOT / "dist" / "pai")
 
 PERSONA = ("You are Brenna, the blacksmith of Elmstead. Gruff, honest, proud of her work, suspicious of "
            "strangers. You know: the old mine north of town is closed since the cave-in; iron is scarce; "
@@ -39,7 +39,7 @@ class Npc:
 
 
 def main():
-    ai = pi.connect(app_id="pi-examples", bundle_dir=BUNDLE)
+    ai = pai.connect(app_id="pai-examples", bundle_dir=BUNDLE)
     ai.warm()  # do this when the dialogue opens, not on the first line
     brenna = Npc(ai, PERSONA)
     lines = ["Good morning! Can you fix my sword before nightfall?",

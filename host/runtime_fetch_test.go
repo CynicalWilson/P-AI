@@ -64,7 +64,7 @@ func TestKeepRuntimeFile(t *testing.T) {
 }
 
 func TestFetchRuntimesDownloadsVerifiesAndFilters(t *testing.T) {
-	t.Setenv("PI_HOME", t.TempDir())
+	t.Setenv("PAI_HOME", t.TempDir())
 	server := testZip(t, map[string]string{exeName("llama-server"): "srv", "ggml-cuda.dll": "g", "llama-cli-impl.dll": "x"})
 	runtime := testZip(t, map[string]string{"cudart64_13.dll": "c", "LICENSE-x": "l"})
 	srv := serve(t, map[string][]byte{"/a.zip": server, "/b.zip": runtime})
@@ -94,7 +94,7 @@ func TestFetchRuntimesDownloadsVerifiesAndFilters(t *testing.T) {
 }
 
 func TestFetchRuntimesRejectsBadHash(t *testing.T) {
-	t.Setenv("PI_HOME", t.TempDir())
+	t.Setenv("PAI_HOME", t.TempDir())
 	server := testZip(t, map[string]string{exeName("llama-server"): "srv"})
 	srv := serve(t, map[string][]byte{"/a.zip": server})
 	bad := dl(srv, "a.zip", server)
@@ -111,7 +111,7 @@ func TestFetchRuntimesRejectsBadHash(t *testing.T) {
 }
 
 func TestFetchRuntimesCopiesLocalFirst(t *testing.T) {
-	t.Setenv("PI_HOME", t.TempDir())
+	t.Setenv("PAI_HOME", t.TempDir())
 	other := filepath.Join(t.TempDir(), "store-rt")
 	os.MkdirAll(filepath.Join(other, "cuda"), 0o755)
 	os.WriteFile(filepath.Join(other, "cuda", exeName("llama-server")), []byte("srv"), 0o644)
@@ -139,7 +139,7 @@ func TestCompareVersions(t *testing.T) {
 }
 
 func TestFetchRuntimesFromFolder(t *testing.T) {
-	t.Setenv("PI_HOME", t.TempDir())
+	t.Setenv("PAI_HOME", t.TempDir())
 	server := testZip(t, map[string]string{"llama-server.exe": "srv", exeName("llama-server"): "srv", "ggml-cuda.dll": "g"})
 	from := t.TempDir()
 	os.WriteFile(filepath.Join(from, "a.zip"), server, 0o644)

@@ -1,8 +1,8 @@
 """End-to-end test against a real bundle on this PC.
 
-    python tests/e2e.py --bundle dist/pi [--home .test-home] [--backend auto|cuda|vulkan|cpu]
+    python tests/e2e.py --bundle dist/pai [--home .test-home] [--backend auto|cuda|vulkan|cpu]
 
-Installs the bundle into a throwaway PI_HOME, starts the host through the SDK and checks every SDK
+Installs the bundle into a throwaway PAI_HOME, starts the host through the SDK and checks every SDK
 feature, concurrency, crash recovery and stop. Prints a JSON summary at the end.
 """
 import argparse, json, os, shutil, subprocess, sys, threading, time
@@ -12,15 +12,15 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "sdk" / "python"))
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--bundle", default=str(ROOT / "dist" / "pi"))
+ap.add_argument("--bundle", default=str(ROOT / "dist" / "pai"))
 ap.add_argument("--home", default=str(ROOT / ".test-home"))
 ap.add_argument("--backend", default="auto")
 ap.add_argument("--keep", action="store_true", help="reuse the existing test home (skip the fresh install)")
 a = ap.parse_args()
-os.environ["PI_HOME"] = a.home
-os.environ["PI_BACKEND"] = a.backend
+os.environ["PAI_HOME"] = a.home
+os.environ["PAI_BACKEND"] = a.backend
 
-import packaged_intelligence as pi  # noqa: E402
+import pai  # noqa: E402
 
 results, fails = {}, []
 
@@ -32,17 +32,17 @@ def check(name, cond, detail=""):
         fails.append(name)
 
 
-exe = Path(a.bundle) / "pi-host.exe"
+exe = Path(a.bundle) / "pai-host.exe"
 subprocess.run([str(exe), "stop"], capture_output=True)
 if not a.keep and Path(a.home).exists():
     shutil.rmtree(a.home)
 
 t0 = time.time()
-ai = pi.connect(app_id="e2e-test", bundle_dir=a.bundle)
+ai = pai.connect(app_id="e2e-test", bundle_dir=a.bundle)
 check("connect (fresh install + start)", ai.health(), f"{time.time() - t0:.1f}s, backend={ai.backend}, draft={ai.info.get('draft')}, device={ai.info.get('device_name')}")
 
 t0 = time.time()
-ai2 = pi.connect(app_id="e2e-test-2", bundle_dir=a.bundle)
+ai2 = pai.connect(app_id="e2e-test-2", bundle_dir=a.bundle)
 check("second app reuses the same host", ai2.info["port"] == ai.info["port"], f"{time.time() - t0:.2f}s")
 
 t0 = time.perf_counter()
@@ -71,7 +71,7 @@ a1 = ai.answer("How long is the warranty?", doc)
 a2 = ai.answer("What colour is the kettle?", doc)
 a3 = ai.answer("How many litres does the Model K3 hold?", doc, detailed=True)
 check("answer (found)", "two years" in a1.lower() or "2 years" in a1.lower(), a1)
-check("answer (not in document -> exact sentinel)", a2 == pi.NOT_IN_DOCUMENT, a2)
+check("answer (not in document -> exact sentinel)", a2 == pai.NOT_IN_DOCUMENT, a2)
 check("answer (trick question)", True, f"{a3.text!r} found={a3.found} evidence={a3.evidence!r} (informational)")
 
 tools = [{"type": "function", "function": {"name": "create_reminder", "description": "Create a reminder",
@@ -107,11 +107,11 @@ try:
 except Exception as e:
     check("recovers after the model server crashes", False, repr(e))
 
-st = json.loads(subprocess.run([str(Path(a.home) / "bin" / "pi-host.exe"), "status"], capture_output=True, text=True).stdout or "{}")
-check("pi-host status", st.get("healthy") is True, st.get("host", {}).get("backend", ""))
-subprocess.run([str(Path(a.home) / "bin" / "pi-host.exe"), "stop"], capture_output=True)
+st = json.loads(subprocess.run([str(Path(a.home) / "bin" / "pai-host.exe"), "status"], capture_output=True, text=True).stdout or "{}")
+check("pai-host status", st.get("healthy") is True, st.get("host", {}).get("backend", ""))
+subprocess.run([str(Path(a.home) / "bin" / "pai-host.exe"), "stop"], capture_output=True)
 time.sleep(1)
-check("pi-host stop", not ai.health())
+check("pai-host stop", not ai.health())
 
 print(json.dumps({"backend": ai.backend, "failed": fails, "results": results}, indent=1, ensure_ascii=False))
 sys.exit(1 if fails else 0)

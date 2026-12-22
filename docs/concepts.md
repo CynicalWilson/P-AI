@@ -1,21 +1,21 @@
 # Concepts
 
-PackagedIntelligence has four parts. Knowing what each one does makes every other page easier.
+P-AI has four parts. Knowing what each one does makes every other page easier.
 
 | Part | What it is | Where it lives |
 | --- | --- | --- |
-| **Bundle** | The `pi` folder you ship inside your app | Your app's install folder |
-| **Shared store** | One copy of the runtime and model for every app on the PC | `%LOCALAPPDATA%\PackagedIntelligence` |
-| **Host** | `pi-host` supervising a pinned `llama-server` on localhost | A background process, started on demand |
+| **Bundle** | The `pai` folder you ship inside your app | Your app's install folder |
+| **Shared store** | One copy of the runtime and model for every app on the PC | `%LOCALAPPDATA%\P-AI` |
+| **Host** | `pai-host` supervising a pinned `llama-server` on localhost | A background process, started on demand |
 | **SDK** | The library your code calls | Inside your app (Python package, C# DLL or source) |
 
 ## The bundle
 
-A bundle is a folder, usually called `pi`, that you copy next to your app:
+A bundle is a folder, usually called `pai`, that you copy next to your app:
 
 ```
-pi/
-  pi-host.exe                         the host program (6.5 MB)
+pai/
+  pai-host.exe                         the host program (6.5 MB)
   package.json                        manifest: versions, files, sizes, sha256, download URLs, server settings
   runtime/llama-b12844/cuda/          llama-server for NVIDIA GPUs (828 MB; downloaded by fetch on NVIDIA PCs)
   runtime/llama-b12844/vulkan/        llama-server for any GPU with Vulkan (95 MB)
@@ -27,7 +27,7 @@ pi/
 
 A **full** bundle contains the models and works offline. A **slim** bundle leaves them out; the SDK downloads
 them on first run (`connect(fetch=True)`). A bundle you build yourself includes the CUDA runtime by default. You can leave
-it out to save 828 MB (NVIDIA cards then use Vulkan, about 25% slower), or list it as a download so that `pi-host fetch`
+it out to save 828 MB (NVIDIA cards then use Vulkan, about 25% slower), or list it as a download so that `pai-host fetch`
 gets it from llama.cpp's release on NVIDIA PCs only. The project's release bundles do the latter, so they contain
 no NVIDIA files. See [shipping.md](shipping.md).
 
@@ -36,29 +36,34 @@ no NVIDIA files. See [shipping.md](shipping.md).
 The first app that runs copies what it needs from its bundle into the store:
 
 ```
-%LOCALAPPDATA%\PackagedIntelligence\
-  bin\pi-host.exe        the newest pi-host any installed app has shipped
+%LOCALAPPDATA%\P-AI\
+  bin\pai-host.exe        the newest pai-host any installed app has shipped
   package.json           the newest manifest
   runtime\llama-b12844\  runtimes (one folder per llama.cpp build)
   models\                model files, verified by size and sha256 while copying
   apps\<app-id>.json     one file per app that uses the store
   host.json              written by the running host: address, token, backend (deleted when it stops)
   token                  the access token file llama-server reads
-  logs\host.log          what pi-host decided and why
+  logs\host.log          what pai-host decided and why
   logs\server.log        llama-server's own log (server.prev.log is the run before)
 ```
 
 Later apps find everything already there, so installing a second app costs megabytes, not gigabytes.
-`PI_HOME` moves the store, which is handy for tests.
+`PAI_HOME` moves the store, which is handy for tests.
 
-**Updates.** Bundles carry a `package_version`. When an app ships a newer one, its `pi-host ensure` replaces
-the store's `pi-host.exe` and `package.json` and copies any new runtime or model. Older apps then get the
+**Upgrading from PackagedIntelligence (up to v0.1.3).** The store used to be `%LOCALAPPDATA%\PackagedIntelligence`.
+If it is still there, pai-host hard-links its models and runtimes into the new store: no download and no extra disk
+space. The old store is not changed, so apps that ship an old bundle keep working. The two hosts are separate: if an
+old and a new app run at the same time, the model is loaded twice. Delete the old folder once no app uses it.
+
+**Updates.** Bundles carry a `package_version`. When an app ships a newer one, its `pai-host ensure` replaces
+the store's `pai-host.exe` and `package.json` and copies any new runtime or model. Older apps then get the
 newer host too. A host that is already running keeps running until it stops; the new version is used from
 its next start.
 
 ## The host
 
-`pi-host serve` is the supervisor. It:
+`pai-host serve` is the supervisor. It:
 
 1. takes a lock, so only one host runs per user;
 2. chooses a backend (below);
@@ -68,14 +73,14 @@ its next start.
 6. restarts the server if it crashes, up to 3 times in 10 minutes. If a backend fails to start at all,
    it tries the next one: CUDA, then Vulkan, then CPU.
 
-Apps never start `serve` themselves. The SDK runs `pi-host ensure`, which starts `serve` detached (outside the
+Apps never start `serve` themselves. The SDK runs `pai-host ensure`, which starts `serve` detached (outside the
 app's job object, so it survives a game launcher closing) and waits for `host.json`.
 
 **Idle sleep.** After 300 idle seconds llama-server unloads the model and frees about 1.5 GB of graphics
 memory. The next request wakes it in about 1.4 s. Call `warm()` / `WarmAsync()` when a scene that needs the
 model loads, so players never see that delay.
 
-**Stopping.** `pi-host stop` ends it. Otherwise it keeps running (asleep, using little memory) until logoff.
+**Stopping.** `pai-host stop` ends it. Otherwise it keeps running (asleep, using little memory) until logoff.
 
 ### Backend choice
 
@@ -89,7 +94,7 @@ A backend that fails to start (for example CUDA on an NVIDIA driver too old for 
 next one is tried, so NVIDIA, AMD and Intel Arc cards all end up on a GPU when one has room.
 
 Integrated GPUs (Intel UHD/Iris, AMD Radeon Graphics) are skipped: they report shared system memory as free
-graphics memory but are slower than the CPU path for this model. `PI_BACKEND=cuda|vulkan|cpu` forces a backend.
+graphics memory but are slower than the CPU path for this model. `PAI_BACKEND=cuda|vulkan|cpu` forces a backend.
 The speed add-on (multi-token prediction) is used on every backend, including CPU, where it raised speed from
 21 to 31 tokens/s.
 

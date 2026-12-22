@@ -1,12 +1,12 @@
-class PIError(Exception):
-    """Base error for the PackagedIntelligence SDK."""
+class PAIError(Exception):
+    """Base error for the P-AI SDK."""
 
 
-class HostUnavailable(PIError):
+class HostUnavailable(PAIError):
     """The local model host could not be found, installed or started."""
 
 
-class RequestFailed(PIError):
+class RequestFailed(PAIError):
     """The host answered with an error."""
 
     def __init__(self, status, message):

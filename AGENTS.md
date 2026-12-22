@@ -1,6 +1,6 @@
 # Instructions for AI agents
 
-PackagedIntelligence ships Google's Gemma 4 E2B inside Windows apps and games: a shared local host (`pi-host`)
+P-AI ships Google's Gemma 4 E2B inside Windows apps and games: a shared local host (`pai-host`)
 plus Python and C# SDKs, with an HTTP API for every other language.
 
 ## Integrating it into another project
@@ -8,7 +8,7 @@ plus Python and C# SDKs, with an HTTP API for every other language.
 Read **[README.md → For AI agents](README.md#for-ai-agents)** and follow its steps in order:
 
 1. check the target runs on Windows x64;
-2. get the `pi` bundle (release download or `python tools\build_bundle.py`);
+2. get the `pai` bundle (release download or `python tools\build_bundle.py`);
 3. add the SDK for the project's stack and place the bundle;
 4. connect once at startup and keep working if that fails;
 5. pick the right function per task (`chat`, `json`, `choose`, `answer`, `call_tools`, `warm`), and read the
@@ -21,13 +21,13 @@ The short version of the model rules: **let the model do language; let code do a
 
 ## Changing this repository
 
-- Read `docs/concepts.md` first. pi-host is in `host/` (Go), SDKs in `sdk/python` and `sdk/csharp`, docs in `docs/`.
+- Read `docs/concepts.md` first. pai-host is in `host/` (Go), SDKs in `sdk/python` and `sdk/csharp`, docs in `docs/`.
 - Keep both SDKs feature-identical. A change to `dates.py` goes into `Dates.cs` too, with a test in
   `tests/test_dates.py` and a check in `sdk/csharp/Demo/Program.cs`.
 - No dependencies: Go standard library, Python standard library, C# BCL only (`MiniJson` instead of a JSON package).
 - Use `127.0.0.1`, never `localhost` (IPv6 stall on Windows).
 - Tests: `python -m unittest discover tests`; on Windows `python tests\e2e.py` (add `--keep --backend vulkan|cpu`
-  for the other backends) and `dotnet run --project sdk\csharp\Demo -- dist\pi`.
+  for the other backends) and `dotnet run --project sdk\csharp\Demo -- dist\pai`.
 - New recipes go in `examples/` (one runnable file that checks its own result, plus a README with goal, calls,
   pattern, pitfalls); run `python examples\run_all.py` before pushing.
 - Keep the README's "For AI agents" section in sync when an SDK function, a command or the bundle layout changes.

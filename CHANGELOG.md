@@ -2,6 +2,24 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/) (0.x: anything may change).
 
+## 0.2.0 (unreleased)
+
+The project is now called **P-AI** (Packaged Artificial Intelligence). Entries below use the old names.
+
+| | Old | New |
+| --- | --- | --- |
+| Repository | `CynicalWilson/PackagedIntelligence` | `CynicalWilson/P-AI` (GitHub redirects the old address) |
+| Python | package `packaged-intelligence`, `import packaged_intelligence as pi`, `PIError` | package `p-ai`, `import pai`, `PAIError` |
+| C# | namespace `PackagedIntelligence`, `PiClient`, `PiHost`, `PiException` | namespace `PAI`, `PaiClient`, `PaiHost`, `PaiException` |
+| Host program | `pi-host` | `pai-host` |
+| Bundle folder and release zip | `pi`, `pi-bundle-windows-x64.zip` | `pai`, `pai-bundle-windows-x64.zip` |
+| Environment variables | `PI_HOME`, `PI_BUNDLE`, `PI_BACKEND` | `PAI_HOME`, `PAI_BUNDLE`, `PAI_BACKEND` |
+| Shared store | `%LOCALAPPDATA%\PackagedIntelligence` | `%LOCALAPPDATA%\P-AI` |
+
+- Breaking: the old names are gone from the SDKs and the host. The HTTP API, `package.json` and `host.json` are unchanged.
+- pai-host hard-links models and runtimes from the old store, so upgrading downloads nothing. The old store stays as
+  it is, and apps that ship a v0.1.x bundle keep working.
+
 ## 0.1.3 (2026-11-30)
 
 - Licence (Apache-2.0), CONTRIBUTING, Code of Conduct, SECURITY policy, issue and pull-request templates.
