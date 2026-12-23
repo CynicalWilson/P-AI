@@ -1,7 +1,7 @@
 # NVIDIA CUDA runtime
 
-P-AI runs fastest on NVIDIA cards with llama.cpp's CUDA backend (369 tokens/s on an RTX 4090, against
-274 with Vulkan). That backend needs three NVIDIA libraries: `cudart64_13.dll`, `cublas64_13.dll` and
+P-AI runs fastest on NVIDIA cards with llama.cpp's CUDA backend (406 tokens/s on an RTX 4090, against
+about 360 with Vulkan). That backend needs three NVIDIA libraries: `cudart64_13.dll`, `cublas64_13.dll` and
 `cublasLt64_13.dll`. **The bundles this project publishes do not contain them.** This page explains why, and the
 ways to get them.
 
@@ -12,14 +12,14 @@ the conditions of the [CUDA Toolkit EULA](https://docs.nvidia.com/cuda/pdf/EULA.
 them). A public download of this project is not an application, so it does not carry NVIDIA files. Your own app can
 carry them if you accept those conditions (option 3 below).
 
-Without the CUDA runtime nothing breaks: NVIDIA cards use Vulkan, about 25% slower, and AMD, Intel and CPU-only PCs
+Without the CUDA runtime nothing breaks: NVIDIA cards use Vulkan, about 10% slower, and AMD, Intel and CPU-only PCs
 never need it.
 
 ## Ways to get it
 
 | | How | Downloads | Who it suits |
 | --- | --- | --- | --- |
-| 1. Automatic | `pai-host fetch`, or connect with `fetch=True` (Python) / `fetch: true` (C#) | 0.66 GB from the [llama.cpp b12844 release](https://github.com/ggml-org/llama.cpp/releases/tag/b12844), once per PC, only if an NVIDIA GPU is found | most apps and developers |
+| 1. Automatic | `pai-host fetch`, or connect with `fetch=True` (Python) / `fetch: true` (C#) | 0.67 GB from the [llama.cpp b13638 release](https://github.com/ggml-org/llama.cpp/releases/tag/b13638), once per PC, only if an NVIDIA GPU is found | most apps and developers |
 | 2. Offline or locked down | download the two archives elsewhere, then `pai-host fetch --from <folder>` | none on the target PC | PCs without internet, studios that mirror downloads |
 | 3. In your app's bundle | `pai-host fetch --bundle pai --to-bundle --cuda`, or `build_bundle.py` without `--public` | none for players | apps that must work offline on first run; you then ship NVIDIA's files under their EULA |
 | 4. Not at all | `build_bundle.py --backends vulkan,cpu` | none | apps that want no NVIDIA files and no extra download |
@@ -33,7 +33,7 @@ Every archive is checked against the size and SHA-256 pinned in `package.json` b
 pai\pai-host.exe fetch --bundle pai        # models if missing, plus the CUDA runtime on NVIDIA PCs
 ```
 
-It goes into the shared store (`%LOCALAPPDATA%\P-AI\runtime\llama-b12844\cuda\`), so every app on
+It goes into the shared store (`%LOCALAPPDATA%\P-AI\runtime\llama-b13638\cuda\`), so every app on
 the PC uses the same copy. Until it is there, the host uses Vulkan. After it arrives, run `pai-host stop`; the next
 connect picks CUDA.
 
@@ -41,8 +41,8 @@ connect picks CUDA.
 
 On any PC with internet, download these two files (do not unpack them):
 
-- [llama-b12844-bin-win-cuda-13.5-x64.zip](https://github.com/ggml-org/llama.cpp/releases/download/b12844/llama-b12844-bin-win-cuda-13.5-x64.zip) (233 MB)
-- [cudart-llama-bin-win-cuda-13.5-x64.zip](https://github.com/ggml-org/llama.cpp/releases/download/b12844/cudart-llama-bin-win-cuda-13.5-x64.zip) (426 MB)
+- [llama-b13638-bin-win-cuda-13.5-x64.zip](https://github.com/ggml-org/llama.cpp/releases/download/b13638/llama-b13638-bin-win-cuda-13.5-x64.zip) (241 MB)
+- [cudart-llama-bin-win-cuda-13.5-x64.zip](https://github.com/ggml-org/llama.cpp/releases/download/b13638/cudart-llama-bin-win-cuda-13.5-x64.zip) (426 MB)
 
 Copy them to the target PC, for example into `D:\pai-downloads`, then:
 
@@ -50,13 +50,13 @@ Copy them to the target PC, for example into `D:\pai-downloads`, then:
 pai\pai-host.exe fetch --bundle pai --from D:\pai-downloads
 ```
 
-`--from` is also checked for the model files (`gemma-4-E2B_q4_0-it.gguf`, `mtp-gemma-4-E2B-it.gguf`), so one folder
+`--from` is also checked for the model files (`gemma-4-E2B_q4_0-it.gguf`, `gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf`), so one folder
 can make a slim bundle complete without any download.
 
 ### 3. Shipping CUDA inside your app
 
 ```powershell
-pai\pai-host.exe fetch --bundle pai --to-bundle --cuda     # fills pai\runtime\llama-b12844\cuda\ (and pai\models\)
+pai\pai-host.exe fetch --bundle pai --to-bundle --cuda     # fills pai\runtime\llama-b13638\cuda\ (and pai\models\)
 ```
 
 `--cuda` fetches it even on a build machine without an NVIDIA GPU. From then on your installer carries NVIDIA's

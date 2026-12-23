@@ -109,8 +109,8 @@ func chooseIn(p *Package, rt string, skip map[string]bool) (*Choice, []string, e
 			notes = append(notes, b+": no discrete GPU")
 			continue
 		}
-		if best.FreeMiB < p.Server.MinFreeVRAMMiB && force != b {
-			notes = append(notes, fmt.Sprintf("%s: %s has %d MiB free, need %d", b, best.Name, best.FreeMiB, p.Server.MinFreeVRAMMiB))
+		if need := p.Server.minFree(b); best.FreeMiB < need && force != b {
+			notes = append(notes, fmt.Sprintf("%s: %s has %d MiB free, need %d", b, best.Name, best.FreeMiB, need))
 			continue
 		}
 		return &Choice{Backend: b, Dir: filepath.Dir(exe), Device: best,
@@ -148,8 +148,11 @@ func ServerArgs(p *Package, c *Choice, port int, keyFile string) []string {
 		"--api-key-file", keyFile,
 		"-c", strconv.Itoa(s.Ctx), "-np", strconv.Itoa(s.Parallel), "--kv-unified",
 		"--jinja", "--reasoning-budget", "0",
-		"-fa", "on", "--swa-full", "--ctx-checkpoints", "64", "--checkpoint-min-step", "16",
+		"-fa", "on", "--ctx-checkpoints", "64", "--checkpoint-min-step", "16",
 		"--fit", "off", "--no-webui",
+	}
+	if s.SWAFull {
+		args = append(args, "--swa-full")
 	}
 	if s.SleepIdleSeconds > 0 {
 		args = append(args, "--sleep-idle-seconds", strconv.Itoa(s.SleepIdleSeconds))

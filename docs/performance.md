@@ -4,6 +4,21 @@ All numbers measured on 2026-11-29 on one PC: Intel i9-14900K, 96 GB DDR4-2666, 
 Windows 11, llama.cpp b12844, Google's Gemma 4 E2B QAT Q4_0 with the MTP speed add-on, 32k context. Other
 hardware will differ; run `tests/e2e.py` and `tools/vk_vs_cuda.py` on yours.
 
+## 0.3.0 settings on CUDA (measured 2026-12-23)
+
+Same PC, llama.cpp b13638, 32k context, 4 slots. Twelve characters with their own 600-token personas share one
+server; each setup was run twice.
+
+| | 0.2.1 | 0.3.0 |
+| --- | --- | --- |
+| Peak graphics memory | 2,658 MB | 2,136 MB |
+| Generation, stories and code | 346–366 tokens/s | 406 tokens/s |
+| Character line, switching character every time | 78–85 ms | 88 ms |
+| Character line, four requests at once | 176–180 ms | 197–200 ms |
+| `choose()`, switching character every time | 22–24 ms | 37–39 ms |
+
+The tables below are from 0.1.x (llama.cpp b12844, `--swa-full`, the older speed add-on).
+
 ## Backends
 
 500-token generation, greedy, 3 runs each; NPC line = a persona reply of about 15 tokens, end to end.
@@ -15,7 +30,7 @@ hardware will differ; run `tests/e2e.py` and `tools/vk_vs_cuda.py` on yours.
 | CPU, 8 threads | 21 | 31 | 1.9 s | 0 | 1.8 s |
 
 The speed add-on (multi-token prediction, `--spec-type draft-mtp`) helps everywhere, most on CUDA (+27%) and
-CPU (+47%). Vulkan's first request after start compiles shaders (up to 2 s); the host sends a warm-up request
+CPU (+47%). Vulkan's first request after start compiles shaders (usually up to 2 s, but pauses of 7 to 15 s have been seen the first time on a PC); the host sends a warm-up request
 before reporting ready, so apps do not see it.
 
 ## SDK operations (CUDA unless noted)
@@ -53,8 +68,9 @@ optional arguments the model left out.
 
 | Goal | Change |
 | --- | --- |
-| Smaller download | ship without CUDA (Vulkan is ~25% slower) |
-| Less graphics memory | lower `server.ctx` |
+| Smaller download | ship without CUDA (Vulkan is ~10% slower) |
+| Less graphics memory | lower `server.ctx` (32k to 8k saves about 0.2 GB) |
+| Fastest `choose()` with many characters | `server.swa_full: true` (about 0.4 GB more) |
 | More simultaneous NPCs | raise `server.parallel` (context is shared, so raise `ctx` with it) |
 | Never pay the wake-up delay | `sleep_idle_seconds: -1`, or call `warm()` when a scene loads |
 | Weak CPU-only machines | lower `max_tokens`; prefer `choose()` over generation |

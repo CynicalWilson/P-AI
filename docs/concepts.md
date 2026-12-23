@@ -17,17 +17,17 @@ A bundle is a folder, usually called `pai`, that you copy next to your app:
 pai/
   pai-host.exe                         the host program (6.5 MB)
   package.json                        manifest: versions, files, sizes, sha256, download URLs, server settings
-  runtime/llama-b12844/cuda/          llama-server for NVIDIA GPUs (828 MB; downloaded by fetch on NVIDIA PCs)
-  runtime/llama-b12844/vulkan/        llama-server for any GPU with Vulkan (95 MB)
-  runtime/llama-b12844/cpu/           llama-server for CPU only (50 MB)
+  runtime/llama-b13638/cuda/          llama-server for NVIDIA GPUs (828 MB; downloaded by fetch on NVIDIA PCs)
+  runtime/llama-b13638/vulkan/        llama-server for any GPU with Vulkan (95 MB)
+  runtime/llama-b13638/cpu/           llama-server for CPU only (50 MB)
   models/gemma-4-E2B_q4_0-it.gguf     the model: Google's 4-bit QAT build (3.35 GB)
-  models/mtp-gemma-4-E2B-it.gguf      speed add-on: multi-token prediction head (0.10 GB)
+  models/gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf      speed add-on: multi-token prediction head (0.06 GB)
   NOTICE.md
 ```
 
 A **full** bundle contains the models and works offline. A **slim** bundle leaves them out; the SDK downloads
 them on first run (`connect(fetch=True)`). A bundle you build yourself includes the CUDA runtime by default. You can leave
-it out to save 828 MB (NVIDIA cards then use Vulkan, about 25% slower), or list it as a download so that `pai-host fetch`
+it out to save 828 MB (NVIDIA cards then use Vulkan, about 10% slower), or list it as a download so that `pai-host fetch`
 gets it from llama.cpp's release on NVIDIA PCs only. The project's release bundles do the latter, so they contain
 no NVIDIA files. See [shipping.md](shipping.md).
 
@@ -39,7 +39,7 @@ The first app that runs copies what it needs from its bundle into the store:
 %LOCALAPPDATA%\P-AI\
   bin\pai-host.exe        the newest pai-host any installed app has shipped
   package.json           the newest manifest
-  runtime\llama-b12844\  runtimes (one folder per llama.cpp build)
+  runtime\llama-b13638\  runtimes (one folder per llama.cpp build)
   models\                model files, verified by size and sha256 while copying
   apps\<app-id>.json     one file per app that uses the store
   host.json              written by the running host: address, token, backend (deleted when it stops)
@@ -117,7 +117,7 @@ Three things version separately:
 | Part | Example | Rule |
 | --- | --- | --- |
 | App-facing API | `api: 1` in host.json | Additive changes keep 1. A breaking change becomes 2, and the SDKs check it. |
-| Runtime | `llama-b12844` | Pinned. A new llama.cpp build gets a new folder and must pass the tests first. |
+| Runtime | `llama-b13638` | Pinned. A new llama.cpp build gets a new folder and must pass the tests first. |
 | Package | `package_version: 0.1.0` | Newer bundles update the store; older bundles never downgrade it. |
 
 The HTTP surface is llama-server's, which is OpenAI-compatible. The SDK features (`choose`, `answer`, date

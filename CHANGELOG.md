@@ -2,6 +2,21 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/) (0.x: anything may change).
 
+## 0.3.0 (2026-12-23)
+
+Less graphics memory on NVIDIA cards: 2.14 GB at peak instead of 2.66 GB with the default 32k context, and about 14%
+faster generation (RTX 4090). In exchange, replies start slightly later: about 7 ms for a character line and 15 ms
+for a `choose()` decision when many characters share the model.
+
+- Runtime: llama.cpp b13638. The first `fetch` after updating downloads the new CUDA runtime (0.67 GB) on NVIDIA PCs;
+  until then they use Vulkan.
+- Speed add-on: the exact Q4_0 build of Google's QAT drafter (59 MB, was 98 MB).
+- `--swa-full` is off by default. The new `server.swa_full` setting turns it back on (about 0.4 GB more memory).
+- A GPU is used with less free memory: `min_free_vram_mib` is now 2500 for CUDA (was 3500). Vulkan has its own setting,
+  `min_free_vram_mib_vulkan`, which stays at 3500.
+- Known issue: on Vulkan, the first request of each kind can pause for up to 15 seconds, once per PC as far as we have
+  seen. 0.2.1 paused too (7 seconds in one log). The two versions have not been compared under equal conditions.
+
 ## 0.2.1 (2026-12-23)
 
 - pai-host checks the sha256 of models in the old PackagedIntelligence store before reusing them. 0.2.0 only checked

@@ -1,10 +1,10 @@
 """Assemble the 'pai' bundle that apps ship: pai-host + package.json + runtime + models.
 
     python tools/build_bundle.py --out dist/pai --backends vulkan,cpu,cuda \
-        --model main=path/to/gemma-4-E2B_q4_0-it.gguf --model draft=path/to/mtp-gemma-4-E2B-it.gguf
+        --model main=path/to/gemma-4-E2B_q4_0-it.gguf --model draft=path/to/gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf
 
 Runtimes are downloaded from the pinned llama.cpp release into .cache/ if not there yet. Models not given with
---model are downloaded from Hugging Face into .cache/models/ (3.45 GB, once). pai-host is built with Go if
+--model are downloaded from Hugging Face into .cache/models/ (3.41 GB, once). pai-host is built with Go if
 dist/pai-host.exe is missing. So with Go and Python installed, `python tools/build_bundle.py` alone is enough.
 --slim leaves the models out (the SDK's connect(fetch=True) downloads them on first run).
 --download-backends cuda leaves NVIDIA's CUDA runtime out and lists it in package.json instead: 'pai-host fetch'
@@ -17,16 +17,16 @@ import argparse, hashlib, io, json, os, shutil, sys, urllib.request, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LLAMA_BUILD = "b12844"
+LLAMA_BUILD = "b13638"
 RUNTIME_ID = f"llama-{LLAMA_BUILD}"
 REL = f"https://github.com/ggml-org/llama.cpp/releases/download/{LLAMA_BUILD}/"
 ZIPS = {  # backend -> release assets as (name, size, sha256); cuda also needs NVIDIA's runtime libraries
-    "cpu": [(f"llama-{LLAMA_BUILD}-bin-win-cpu-x64.zip", 25414178,
-             "8d0c4c09d1cca80013fa850309579181b85df4d43909c933170fdebe36fab6f2")],
-    "vulkan": [(f"llama-{LLAMA_BUILD}-bin-win-vulkan-x64.zip", 39399634,
-                "d8d16d9d2ab25972aaf0f5d71303b85e834ed3f5065c0bf62a9f546ff3102285")],
-    "cuda": [(f"llama-{LLAMA_BUILD}-bin-win-cuda-13.5-x64.zip", 232567297,
-              "6d8437a558a667c05e7b7600f7f2fd894881d8356a9142fe8d6394e7d278f5c8"),
+    "cpu": [(f"llama-{LLAMA_BUILD}-bin-win-cpu-x64.zip", 27764963,
+             "a95433848762a7c73f20f34df741c4b537e4b4b64b7807c09fd927f0ff731079")],
+    "vulkan": [(f"llama-{LLAMA_BUILD}-bin-win-vulkan-x64.zip", 31158109,
+                "3fcf65cb3fcf67e4d8f5aef195891af0b5f789bd2da34deddda16f36cd773b05")],
+    "cuda": [(f"llama-{LLAMA_BUILD}-bin-win-cuda-13.5-x64.zip", 241000617,
+              "fd48ef33c75a1e04cd74f54668caff12edf4119885ee41a0ee20237bea649c64"),
              ("cudart-llama-bin-win-cuda-13.5-x64.zip", 426314199,
               "c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba")],
 }
@@ -34,15 +34,15 @@ MODELS = {  # role -> (id, default file name, download url, size, sha256)
     "main": ("gemma-4-e2b-it-qat-q4_0", "gemma-4-E2B_q4_0-it.gguf",
              "https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf/resolve/main/gemma-4-E2B_q4_0-it.gguf",
              3349516256, "fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634"),
-    "draft": ("gemma-4-e2b-it-mtp", "mtp-gemma-4-E2B-it.gguf",
-              "https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/resolve/main/mtp-gemma-4-E2B-it.gguf",
-              97817664, "9eba819938efccfd6044f8af84e3bbfddc639a2bcf32ebc36420e6a649191919"),
+    "draft": ("gemma-4-e2b-it-qat-mtp-q4_0", "gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf",
+              "https://huggingface.co/xbill9/gemma-4-E2B-it-qat-assistant-q4_0-exact-gguf/resolve/main/gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf",
+              59236000, "060f5a0158f8120d25137866b90e04e21cd0d2d23de1db7a9cc3b7f00e60bd11"),
 }
 # llama.cpp release zips carry every tool; the host only needs llama-server and its libraries.
 SKIP = {"llama-cli-impl.dll", "llama-bench-impl.dll", "llama-batched-bench-impl.dll", "llama-completion-impl.dll",
         "llama-perplexity-impl.dll", "llama-quantize-impl.dll", "llama-fit-params-impl.dll", "ggml-rpc-server.exe"}
-SERVER_DEFAULTS = {"ctx": 32768, "parallel": 4, "sleep_idle_seconds": 300, "min_free_vram_mib": 3500,
-                   "draft_n_max": 2, "alias": "gemma-4-e2b"}
+SERVER_DEFAULTS = {"ctx": 32768, "parallel": 4, "sleep_idle_seconds": 300, "min_free_vram_mib": 2500,
+                   "min_free_vram_mib_vulkan": 3500, "draft_n_max": 2, "alias": "gemma-4-e2b"}
 
 
 def runtime_dir(backend):
@@ -100,7 +100,7 @@ def sha256(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "dist" / "pai"))
-    ap.add_argument("--version", default="0.2.1", help="package version (newer bundles update the shared store)")
+    ap.add_argument("--version", default="0.3.0", help="package version (newer bundles update the shared store)")
     ap.add_argument("--backends", default="vulkan,cpu,cuda", help="comma list of cuda, vulkan, cpu")
     ap.add_argument("--model", action="append", default=[], help="role=path, role is main or draft")
     ap.add_argument("--pai-host", default=str(ROOT / "dist" / "pai-host.exe"))
@@ -141,7 +141,7 @@ def main():
     models = []
     for role, (mid, fname, url, size, digest) in MODELS.items():
         if a.slim and role not in paths:
-            # pinned: no need to download 3.45 GB just to hash it
+            # pinned: no need to download 3.41 GB just to hash it
             models.append({"id": mid, "role": role, "file": fname, "size": size, "sha256": digest, "url": url})
             continue
         p = Path(paths[role]) if role in paths else model_file(role)

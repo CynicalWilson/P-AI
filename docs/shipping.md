@@ -4,8 +4,8 @@
 
 | Flavour | Contents | Size | Works offline | Speed on NVIDIA |
 | --- | --- | --- | --- | --- |
-| **Full** | runtime (CUDA + Vulkan + CPU) + models | 4.4 GB | yes | 369 tokens/s |
-| Full without CUDA | runtime (Vulkan + CPU) + models | 3.6 GB | yes | 274 tokens/s (Vulkan) |
+| **Full** | runtime (CUDA + Vulkan + CPU) + models | 4.4 GB | yes | 406 tokens/s |
+| Full without CUDA | runtime (Vulkan + CPU) + models | 3.6 GB | yes | about 360 tokens/s (Vulkan) |
 | Slim | runtime + no models | about 0.7 GB zipped with CUDA, 0.2 GB without | first run downloads 3.45 GB | same as above |
 
 Recommendation: ship the **full** bundle with CUDA. It is the default of `build_bundle.py` and needs nothing
@@ -16,7 +16,7 @@ The host picks the backend on each PC by itself:
 
 | PC | Backend used |
 | --- | --- |
-| NVIDIA card with 3.5 GB free | CUDA |
+| NVIDIA card with 2.5 GB free | CUDA |
 | NVIDIA card whose driver is too old for CUDA 13.5, or CUDA fails to start | Vulkan |
 | AMD or Intel Arc card with 3.5 GB free | Vulkan |
 | Integrated graphics only, or not enough free graphics memory | CPU |
