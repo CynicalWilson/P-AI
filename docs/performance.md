@@ -68,7 +68,7 @@ optional arguments the model left out.
 
 | Goal | Change |
 | --- | --- |
-| Smaller download | ship without CUDA (Vulkan is ~25% slower) |
+| Smaller download | ship without CUDA (Vulkan is ~10% slower) |
 | Less graphics memory | lower `server.ctx` (32k to 8k saves about 0.2 GB) |
 | Fastest `choose()` with many characters | `server.swa_full: true` (about 0.4 GB more) |
 | More simultaneous NPCs | raise `server.parallel` (context is shared, so raise `ctx` with it) |

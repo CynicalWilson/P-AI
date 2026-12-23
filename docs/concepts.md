@@ -27,7 +27,7 @@ pai/
 
 A **full** bundle contains the models and works offline. A **slim** bundle leaves them out; the SDK downloads
 them on first run (`connect(fetch=True)`). A bundle you build yourself includes the CUDA runtime by default. You can leave
-it out to save 828 MB (NVIDIA cards then use Vulkan, about 25% slower), or list it as a download so that `pai-host fetch`
+it out to save 828 MB (NVIDIA cards then use Vulkan, about 10% slower), or list it as a download so that `pai-host fetch`
 gets it from llama.cpp's release on NVIDIA PCs only. The project's release bundles do the latter, so they contain
 no NVIDIA files. See [shipping.md](shipping.md).
 

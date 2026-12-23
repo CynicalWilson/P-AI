@@ -50,5 +50,5 @@ distributor under NVIDIA's EULA in their own right. Read the EULA yourself, or a
 (nvidia-compute-license-questions@nvidia.com) if your case is unusual. This note is not legal advice.
 
 If you do not want to ship NVIDIA's files, build the bundle with `--backends vulkan,cpu` (NVIDIA cards then use
-Vulkan, about 25% slower), or with `--download-backends cuda` so that each player's PC downloads the CUDA runtime
+Vulkan, about 10% slower), or with `--download-backends cuda` so that each player's PC downloads the CUDA runtime
 from llama.cpp on first run.
