@@ -5,7 +5,7 @@
     <Nullable>disable</Nullable>
     <RootNamespace>PAI</RootNamespace>
     <AssemblyName>PAI</AssemblyName>
-    <Version>0.3.0</Version>
+    <Version>0.3.1</Version>
     <Description>Client SDK for the P-AI local model host (Gemma 4 E2B bundled with apps). No dependencies; drop the .cs files into Unity or reference the package.</Description>
     <Authors>Cynical Wilson</Authors>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>

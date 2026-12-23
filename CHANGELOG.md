@@ -2,6 +2,13 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/) (0.x: anything may change).
 
+## 0.3.1 (2026-12-23)
+
+- pai-host no longer starts on an NVIDIA card that is already full. CUDA and Vulkan both reported more than 18 GB free
+  on a card with 1.4 GB left (the rest was held by models running in WSL). The host now checks the figure with
+  `nvidia-smi` and uses the CPU if there is not enough. AMD and Intel cards still rely on Vulkan's own figure, which
+  may have the same problem (not tested).
+
 ## 0.3.0 (2026-12-23)
 
 Less graphics memory on NVIDIA cards: 2.14 GB at peak instead of 2.66 GB with the default 32k context, and about 14%
