@@ -57,7 +57,66 @@ func listDevices(serverExe string) ([]Device, error) {
 		f, _ := strconv.Atoi(m[4])
 		devs = append(devs, Device{ID: m[1], Name: m[2], TotalMiB: t, FreeMiB: f})
 	}
+	for _, d := range devs {
+		if isNvidiaVulkan(d) {
+			capVulkanFree(devs, nvidiaFree())
+			break
+		}
+	}
 	return devs, nil
+}
+
+func isNvidiaVulkan(d Device) bool {
+	return strings.HasPrefix(d.ID, "Vulkan") && strings.Contains(strings.ToLower(d.Name), "nvidia")
+}
+
+// capVulkanFree lowers the free memory of NVIDIA cards listed by Vulkan to what the driver reports. On Windows,
+// Vulkan does not count memory held by other programs: it showed 18.9 GB free on a card with 1.4 GB left.
+func capVulkanFree(devs []Device, free map[string]int) {
+	for i := range devs {
+		if f, ok := free[devs[i].Name]; ok && isNvidiaVulkan(devs[i]) && f < devs[i].FreeMiB {
+			devs[i].FreeMiB = f
+		}
+	}
+}
+
+// nvidiaFree asks nvidia-smi, which comes with the NVIDIA driver, for the free MiB per card name. It returns nil if
+// that fails; the Vulkan figure is used then.
+func nvidiaFree() map[string]int {
+	exe := filepath.Join(os.Getenv("SystemRoot"), "System32", "nvidia-smi.exe")
+	if runtime.GOOS != "windows" || !exists(exe) {
+		exe = "nvidia-smi"
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, exe, "--query-gpu=name,memory.free", "--format=csv,noheader,nounits")
+	hideWindow(cmd)
+	out, err := cmd.Output()
+	if err != nil {
+		return nil
+	}
+	return parseNvidiaFree(string(out))
+}
+
+// parseNvidiaFree reads "name, MiB" lines. Of several cards with the same name it keeps the fullest one, because
+// the name does not tell which of them a Vulkan device is.
+func parseNvidiaFree(out string) map[string]int {
+	free := map[string]int{}
+	for _, line := range strings.Split(out, "\n") {
+		i := strings.LastIndex(line, ",")
+		if i < 0 {
+			continue
+		}
+		name := strings.TrimSpace(line[:i])
+		f, err := strconv.Atoi(strings.TrimSpace(line[i+1:]))
+		if err != nil {
+			continue
+		}
+		if old, ok := free[name]; !ok || f < old {
+			free[name] = f
+		}
+	}
+	return free
 }
 
 // ChooseBackend picks CUDA, then Vulkan, then CPU: the first GPU backend that has a discrete GPU

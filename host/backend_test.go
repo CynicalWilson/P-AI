@@ -24,3 +24,25 @@ func TestMinFreeVRAMPerBackend(t *testing.T) {
 		t.Fatalf("got cuda %d, vulkan %d", s.minFree("cuda"), s.minFree("vulkan"))
 	}
 }
+
+func TestCapVulkanFree(t *testing.T) {
+	const card = "NVIDIA GeForce RTX 4090"
+	free := parseNvidiaFree(card + ", 1367\r\nNVIDIA X, 9000\r\nNVIDIA X, 500\r\nbroken, [N/A]\r\n")
+	if free[card] != 1367 || free["NVIDIA X"] != 500 || len(free) != 2 {
+		t.Fatalf("parsed %v", free)
+	}
+	devs := []Device{
+		{ID: "Vulkan0", Name: "Intel(R) UHD Graphics 770", FreeMiB: 40000},
+		{ID: "Vulkan1", Name: card, FreeMiB: 18894},
+		{ID: "CUDA0", Name: card, FreeMiB: 20000},
+	}
+	capVulkanFree(devs, free)
+	if devs[0].FreeMiB != 40000 || devs[1].FreeMiB != 1367 || devs[2].FreeMiB != 20000 {
+		t.Fatalf("got %+v", devs)
+	}
+	capVulkanFree(devs, nil) // nvidia-smi missing: keep what Vulkan says
+	capVulkanFree(devs, map[string]int{card: 5000})
+	if devs[1].FreeMiB != 1367 {
+		t.Fatal("the free memory must never be raised")
+	}
+}
