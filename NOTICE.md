@@ -7,22 +7,22 @@ builder copies into every bundle. Check each licence before you distribute an ap
 | Component | Where in the bundle | Licence |
 | --- | --- | --- |
 | Gemma 4 E2B instruction-tuned, QAT Q4_0 GGUF (Google) | `models/gemma-4-E2B_q4_0-it.gguf` | Apache 2.0 ([Google's announcement](https://opensource.googleblog.com/2026/03/gemma-4-expanding-the-gemmaverse-with-apache-20.html), [model card](https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf)) |
-| Gemma 4 E2B multi-token-prediction head GGUF (converted by Unsloth) | `models/mtp-gemma-4-E2B-it.gguf` | Derived from the Gemma 4 weights, so Apache 2.0; check the licence field of the [repository](https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF). |
-| llama.cpp / ggml, build b12844 | `runtime/llama-b12844/*` | MIT, © The ggml authors |
-| NVIDIA CUDA runtime libraries: `cudart64_13.dll`, `cublas64_13.dll`, `cublasLt64_13.dll` (CUDA 13.5) | `runtime/llama-b12844/cuda/` only, and only in full bundles you build yourself; downloaded by `pai-host fetch` otherwise | NVIDIA CUDA Toolkit EULA, redistributable components (see below) |
+| Gemma 4 E2B multi-token-prediction head, QAT Q4_0 GGUF (converted by xbill9 from Google's [QAT drafter](https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-unquantized-assistant)) | `models/gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf` | Apache 2.0 ([model card](https://huggingface.co/xbill9/gemma-4-E2B-it-qat-assistant-q4_0-exact-gguf)) |
+| llama.cpp / ggml, build b13638 | `runtime/llama-b13638/*` | MIT, © The ggml authors |
+| NVIDIA CUDA runtime libraries: `cudart64_13.dll`, `cublas64_13.dll`, `cublasLt64_13.dll` (CUDA 13.5) | `runtime/llama-b13638/cuda/` only, and only in full bundles you build yourself; downloaded by `pai-host fetch` otherwise | NVIDIA CUDA Toolkit EULA, redistributable components (see below) |
 | LLVM OpenMP runtime (`libomp.dll`) | `runtime/*` | Apache 2.0 with LLVM exceptions |
 
 ## NVIDIA CUDA runtime
 
 **Bundles published by this project contain no NVIDIA files.** They are built with `--public`: the manifest lists
 the CUDA runtime as a download, and `pai-host fetch` downloads it from the
-[llama.cpp b12844 release](https://github.com/ggml-org/llama.cpp/releases/tag/b12844) (pinned by size and sha256)
+[llama.cpp b13638 release](https://github.com/ggml-org/llama.cpp/releases/tag/b13638) (pinned by size and sha256)
 only on PCs with an NVIDIA GPU. [docs/cuda.md](docs/cuda.md) lists every way to get it, including offline. The conditions below apply to you when you build or fill a bundle that contains
 the CUDA runtime (`build_bundle.py` without `--public`, or `pai-host fetch --to-bundle` on an NVIDIA PC) and ship it
 in your app.
 
 The CUDA runtime folder contains three NVIDIA files, unmodified and signed by NVIDIA Corporation. They come from
-the `cudart-llama-bin-win-cuda-13.5-x64.zip` package of the llama.cpp b12844 release.
+the `cudart-llama-bin-win-cuda-13.5-x64.zip` package of the llama.cpp b13638 release.
 
 | File | Version | Attachment A component |
 | --- | --- | --- |

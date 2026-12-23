@@ -11,5 +11,5 @@ components it covers. [NOTICE.md](../NOTICE.md) says which component uses which 
 
 The LLVM OpenMP runtime's licence (`LICENSE-LLVM-OpenMP`) ships inside each runtime folder, as it comes in the
 llama.cpp release archives. `llama-server` compiles in a few more small third-party libraries; their notices are in
-the [`licenses/` folder of llama.cpp at build b12844](https://github.com/ggml-org/llama.cpp/tree/b12844/licenses).
+the [`licenses/` folder of llama.cpp at build b13638](https://github.com/ggml-org/llama.cpp/tree/b13638/licenses).
 NVIDIA's CUDA runtime is covered by the NVIDIA CUDA Toolkit EULA (see NOTICE.md); public bundles do not contain it.

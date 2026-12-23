@@ -148,8 +148,11 @@ func ServerArgs(p *Package, c *Choice, port int, keyFile string) []string {
 		"--api-key-file", keyFile,
 		"-c", strconv.Itoa(s.Ctx), "-np", strconv.Itoa(s.Parallel), "--kv-unified",
 		"--jinja", "--reasoning-budget", "0",
-		"-fa", "on", "--swa-full", "--ctx-checkpoints", "64", "--checkpoint-min-step", "16",
+		"-fa", "on", "--ctx-checkpoints", "64", "--checkpoint-min-step", "16",
 		"--fit", "off", "--no-webui",
+	}
+	if s.SWAFull {
+		args = append(args, "--swa-full")
 	}
 	if s.SleepIdleSeconds > 0 {
 		args = append(args, "--sleep-idle-seconds", strconv.Itoa(s.SleepIdleSeconds))

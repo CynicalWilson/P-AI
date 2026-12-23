@@ -16,9 +16,9 @@ The host picks the backend on each PC by itself:
 
 | PC | Backend used |
 | --- | --- |
-| NVIDIA card with 3.5 GB free | CUDA |
+| NVIDIA card with 2.5 GB free | CUDA |
 | NVIDIA card whose driver is too old for CUDA 13.5, or CUDA fails to start | Vulkan |
-| AMD or Intel Arc card with 3.5 GB free | Vulkan |
+| AMD or Intel Arc card with 2.5 GB free | Vulkan |
 | Integrated graphics only, or not enough free graphics memory | CPU |
 
 If a backend fails to start, the host tries the next one in that order, so a CUDA problem falls back to Vulkan

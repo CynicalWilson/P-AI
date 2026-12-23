@@ -26,7 +26,7 @@ type Package struct {
 }
 
 type RuntimeSpec struct {
-	ID       string   `json:"id"`       // e.g. llama-b12844; files live in runtime/<id>/<backend>/
+	ID       string   `json:"id"`       // e.g. llama-b13638; files live in runtime/<id>/<backend>/
 	Backends []string `json:"backends"` // subset of cuda, vulkan, cpu
 	// Downloads lists, per backend, release archives that 'pai-host fetch' downloads when the bundle does not
 	// carry that backend's files (public bundles leave out NVIDIA's CUDA runtime and fetch it from llama.cpp).
@@ -55,6 +55,7 @@ type ServerConfig struct {
 	SleepIdleSeconds int      `json:"sleep_idle_seconds"`
 	MinFreeVRAMMiB   int      `json:"min_free_vram_mib"`
 	DraftNMax        int      `json:"draft_n_max"`
+	SWAFull          bool     `json:"swa_full"`
 	NoDraftOnCPU     bool     `json:"no_draft_on_cpu"`
 	CPUThreads       int      `json:"cpu_threads"`
 	Alias            string   `json:"alias"`
@@ -92,7 +93,7 @@ func defaultServer(s ServerConfig) ServerConfig {
 		s.SleepIdleSeconds = 300
 	}
 	if s.MinFreeVRAMMiB == 0 {
-		s.MinFreeVRAMMiB = 3500
+		s.MinFreeVRAMMiB = 2500
 	}
 	if s.DraftNMax == 0 {
 		s.DraftNMax = 2

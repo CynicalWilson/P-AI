@@ -24,20 +24,20 @@ It cross-compiles from Linux or macOS the same way.
 | File | Source |
 | --- | --- |
 | `gemma-4-E2B_q4_0-it.gguf` (3.35 GB) | [google/gemma-4-E2B-it-qat-q4_0-gguf](https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf) |
-| `mtp-gemma-4-E2B-it.gguf` (0.10 GB) | [unsloth/gemma-4-E2B-it-GGUF](https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF) |
+| `gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf` (0.06 GB) | [xbill9/gemma-4-E2B-it-qat-assistant-q4_0-exact-gguf](https://huggingface.co/xbill9/gemma-4-E2B-it-qat-assistant-q4_0-exact-gguf) |
 
 ## Bundle
 
 ```powershell
 python tools\build_bundle.py --out dist\pai --version 0.1.1 --backends cuda,vulkan,cpu `
-  --model main=path\to\gemma-4-E2B_q4_0-it.gguf --model draft=path\to\mtp-gemma-4-E2B-it.gguf
+  --model main=path\to\gemma-4-E2B_q4_0-it.gguf --model draft=path\to\gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf
 ```
 
 `--model` is optional: without it the models are downloaded from Hugging Face into `.cache\models\` once
-(3.45 GB). If `dist\pai-host.exe` is missing, the script builds it with Go. So `python tools\build_bundle.py`
+(3.41 GB). If `dist\pai-host.exe` is missing, the script builds it with Go. So `python tools\build_bundle.py`
 on its own produces a full bundle in `dist\pai`.
 
-Runtimes are downloaded from the pinned llama.cpp release (b12844) into `.cache\runtime\` once. Only
+Runtimes are downloaded from the pinned llama.cpp release (b13638) into `.cache\runtime\` once. Only
 `llama-server.exe` and the DLLs it needs are copied into the bundle.
 
 ## C# SDK

@@ -83,14 +83,14 @@ detail. Follow the steps in order. Do not skip step 5.
 | --- | --- |
 | The app runs on **Windows x64** | pai-host and the bundled llama.cpp runtime are Windows x64 builds only (v0.2.x). |
 | The app is Python 3.9+, C# (.NET 8, .NET Standard 2.1 / Unity 2021.2+), or anything that can start a process and send HTTP | These are the supported integration paths. |
-| About 4.5 GB of disk for the bundle on the developer machine | The model is 3.45 GB. |
-| Graphics: NVIDIA, AMD or Intel Arc with 3.5 GB free memory, or any CPU | No GPU still works, about 10x slower (31 tokens/s). |
+| About 4.5 GB of disk for the bundle on the developer machine | The model is 3.41 GB. |
+| Graphics: NVIDIA, AMD or Intel Arc with 2.5 GB free memory, or any CPU | No GPU still works, about 10x slower (31 tokens/s). |
 
 If the app is not on Windows, stop and tell the user: this version cannot run there.
 
 ### 1. Get the `pai` bundle
 
-The bundle is a folder named `pai` that the app ships. It is **not in git** (it holds a 3.45 GB model). Get it one
+The bundle is a folder named `pai` that the app ships. It is **not in git** (it holds a 3.41 GB model). Get it one
 of two ways, then put it where step 2 says.
 
 **A. From the release (no toolchain needed).** The release bundle is about 55 MB: pai-host, the Vulkan and CPU
@@ -101,7 +101,7 @@ how to get them offline or ship them inside your app.
 ```powershell
 Invoke-WebRequest https://github.com/CynicalWilson/P-AI/releases/latest/download/pai-bundle-windows-x64.zip -OutFile pai-bundle.zip
 Expand-Archive pai-bundle.zip -DestinationPath .                  # creates .\pai
-.\pai\pai-host.exe fetch --bundle .\pai --to-bundle                 # models (3.45 GB) + CUDA runtime if NVIDIA (0.66 GB), all verified
+.\pai\pai-host.exe fetch --bundle .\pai --to-bundle                 # models (3.41 GB) + CUDA runtime if NVIDIA (0.67 GB), all verified
 ```
 
 **B. From source.** Needs Python 3.9+ and Go 1.22+.
@@ -113,7 +113,7 @@ python tools\build_bundle.py --out dist\pai     # builds pai-host, downloads run
 ```
 
 Either way the result is a **full** bundle (about 4.4 GB on an NVIDIA PC, 3.6 GB without CUDA; works offline): `pai-host.exe`, `package.json`,
-`NOTICE.md`, `runtime\llama-b12844\{cuda,vulkan,cpu}\`, `models\`. Never edit files inside it; `package.json`
+`NOTICE.md`, `runtime\llama-b13638\{cuda,vulkan,cpu}\`, `models\`. Never edit files inside it; `package.json`
 pins sizes and sha256 hashes. Add `pai/` to the target project's `.gitignore`.
 
 ### 2. Add the SDK and place the bundle
@@ -307,7 +307,7 @@ AGENTS.md, llms.txt   entry points for AI agents (both point to "For AI agents" 
 
 ## Status
 
-Version 0.2.1. Windows x64 only for now. Release bundles carry Vulkan and CPU and download the NVIDIA CUDA runtime from llama.cpp on NVIDIA PCs; backends fall back CUDA, Vulkan, CPU. Tested end to end on CUDA, Vulkan and CPU on one PC (RTX 4090).
+Version 0.3.0. Windows x64 only for now. Release bundles carry Vulkan and CPU and download the NVIDIA CUDA runtime from llama.cpp on NVIDIA PCs; backends fall back CUDA, Vulkan, CPU. Tested end to end on CUDA, Vulkan and CPU on one PC (RTX 4090).
 Not yet tested: AMD and Intel discrete GPUs, low-end laptops, Unity and Unreal projects (the C# SDK is built
 to drop into Unity, but no Unity project has run it yet). See [CHANGELOG.md](CHANGELOG.md).
 

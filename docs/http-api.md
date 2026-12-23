@@ -102,7 +102,7 @@ Resolve relative dates in the user's text yourself first (see [prompting-gemma.m
 | `GET /props` | server settings (context size, slots) |
 | `POST /completion` | raw text completion with no chat template |
 
-The full list is in llama.cpp's server documentation for build b12844.
+The full list is in llama.cpp's server documentation for build b13638.
 
 ## Examples
 
