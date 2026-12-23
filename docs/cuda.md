@@ -1,7 +1,7 @@
 # NVIDIA CUDA runtime
 
-P-AI runs fastest on NVIDIA cards with llama.cpp's CUDA backend (369 tokens/s on an RTX 4090, against
-274 with Vulkan). That backend needs three NVIDIA libraries: `cudart64_13.dll`, `cublas64_13.dll` and
+P-AI runs fastest on NVIDIA cards with llama.cpp's CUDA backend (406 tokens/s on an RTX 4090, against
+about 360 with Vulkan). That backend needs three NVIDIA libraries: `cudart64_13.dll`, `cublas64_13.dll` and
 `cublasLt64_13.dll`. **The bundles this project publishes do not contain them.** This page explains why, and the
 ways to get them.
 
@@ -12,7 +12,7 @@ the conditions of the [CUDA Toolkit EULA](https://docs.nvidia.com/cuda/pdf/EULA.
 them). A public download of this project is not an application, so it does not carry NVIDIA files. Your own app can
 carry them if you accept those conditions (option 3 below).
 
-Without the CUDA runtime nothing breaks: NVIDIA cards use Vulkan, about 25% slower, and AMD, Intel and CPU-only PCs
+Without the CUDA runtime nothing breaks: NVIDIA cards use Vulkan, about 10% slower, and AMD, Intel and CPU-only PCs
 never need it.
 
 ## Ways to get it

@@ -267,11 +267,11 @@ More fixes: [docs/troubleshooting.md](docs/troubleshooting.md).
 
 | | CUDA | Vulkan | CPU (8 threads) |
 | --- | --- | --- | --- |
-| Generation speed | 406 tokens/s | 274 tokens/s | 31 tokens/s |
-| One NPC line (≈15 tokens) | 0.09 s | 0.21 s | 1.9 s |
+| Generation speed | 406 tokens/s | about 360 tokens/s | 31 tokens/s |
+| One NPC line (≈15 tokens) | 0.09 s | 0.10 s | 1.9 s |
 | `choose()` decision | 25–40 ms | 10–50 ms | 180 ms |
 | Invoice → JSON | 0.33 s | 0.34 s | 1.35 s |
-| Graphics memory (32k context) | 2.1 GB | 3.1 GB | 0 |
+| Graphics memory (32k context) | 2.1 GB | up to 3.1 GB | 0 |
 
 Details and method: [docs/performance.md](docs/performance.md).
 

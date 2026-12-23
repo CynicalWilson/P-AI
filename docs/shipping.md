@@ -4,7 +4,7 @@
 
 | Flavour | Contents | Size | Works offline | Speed on NVIDIA |
 | --- | --- | --- | --- | --- |
-| **Full** | runtime (CUDA + Vulkan + CPU) + models | 4.4 GB | yes | 369 tokens/s |
+| **Full** | runtime (CUDA + Vulkan + CPU) + models | 4.4 GB | yes | 406 tokens/s |
 | Full without CUDA | runtime (Vulkan + CPU) + models | 3.6 GB | yes | 274 tokens/s (Vulkan) |
 | Slim | runtime + no models | about 0.7 GB zipped with CUDA, 0.2 GB without | first run downloads 3.45 GB | same as above |
 
