@@ -30,7 +30,7 @@ The tables below are from 0.1.x (llama.cpp b12844, `--swa-full`, the older speed
 | CPU, 8 threads | 21 | 31 | 1.9 s | 0 | 1.8 s |
 
 The speed add-on (multi-token prediction, `--spec-type draft-mtp`) helps everywhere, most on CUDA (+27%) and
-CPU (+47%). Vulkan's first request after start compiles shaders (up to 2 s); the host sends a warm-up request
+CPU (+47%). Vulkan's first request after start compiles shaders (usually up to 2 s, but pauses of 7 to 15 s have been seen the first time on a PC); the host sends a warm-up request
 before reporting ready, so apps do not see it.
 
 ## SDK operations (CUDA unless noted)
