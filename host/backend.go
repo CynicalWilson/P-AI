@@ -58,30 +58,30 @@ func listDevices(serverExe string) ([]Device, error) {
 		devs = append(devs, Device{ID: m[1], Name: m[2], TotalMiB: t, FreeMiB: f})
 	}
 	for _, d := range devs {
-		if isNvidiaVulkan(d) {
-			capVulkanFree(devs, nvidiaFree())
+		if isNvidia(d) {
+			capNvidiaFree(devs, nvidiaFree())
 			break
 		}
 	}
 	return devs, nil
 }
 
-func isNvidiaVulkan(d Device) bool {
-	return strings.HasPrefix(d.ID, "Vulkan") && strings.Contains(strings.ToLower(d.Name), "nvidia")
+func isNvidia(d Device) bool {
+	return strings.Contains(strings.ToLower(d.Name), "nvidia")
 }
 
-// capVulkanFree lowers the free memory of NVIDIA cards listed by Vulkan to what the driver reports. On Windows,
-// Vulkan does not count memory held by other programs: it showed 18.9 GB free on a card with 1.4 GB left.
-func capVulkanFree(devs []Device, free map[string]int) {
+// capNvidiaFree lowers the free memory of NVIDIA cards to what nvidia-smi reports. On Windows, CUDA and Vulkan can
+// both miss memory held elsewhere: they showed over 18 GB free on a card with 1.4 GB left (models running in WSL).
+func capNvidiaFree(devs []Device, free map[string]int) {
 	for i := range devs {
-		if f, ok := free[devs[i].Name]; ok && isNvidiaVulkan(devs[i]) && f < devs[i].FreeMiB {
+		if f, ok := free[devs[i].Name]; ok && isNvidia(devs[i]) && f < devs[i].FreeMiB {
 			devs[i].FreeMiB = f
 		}
 	}
 }
 
 // nvidiaFree asks nvidia-smi, which comes with the NVIDIA driver, for the free MiB per card name. It returns nil if
-// that fails; the Vulkan figure is used then.
+// that fails; the figure from llama-server is used then.
 func nvidiaFree() map[string]int {
 	exe := filepath.Join(os.Getenv("SystemRoot"), "System32", "nvidia-smi.exe")
 	if runtime.GOOS != "windows" || !exists(exe) {
@@ -99,7 +99,7 @@ func nvidiaFree() map[string]int {
 }
 
 // parseNvidiaFree reads "name, MiB" lines. Of several cards with the same name it keeps the fullest one, because
-// the name does not tell which of them a Vulkan device is.
+// the name does not tell which of them a device is.
 func parseNvidiaFree(out string) map[string]int {
 	free := map[string]int{}
 	for _, line := range strings.Split(out, "\n") {

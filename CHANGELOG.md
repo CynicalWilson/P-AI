@@ -4,9 +4,10 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## 0.3.1 (2026-12-23)
 
-- pai-host no longer picks Vulkan on an NVIDIA card that other programs have filled. Vulkan reported 18.9 GB free on a
-  card with 1.4 GB left; the host now checks the figure with `nvidia-smi` and uses the CPU if there is not enough.
-  AMD and Intel cards still rely on Vulkan's own figure, which may have the same problem (not tested).
+- pai-host no longer starts on an NVIDIA card that is already full. CUDA and Vulkan both reported more than 18 GB free
+  on a card with 1.4 GB left (the rest was held by models running in WSL). The host now checks the figure with
+  `nvidia-smi` and uses the CPU if there is not enough. AMD and Intel cards still rely on Vulkan's own figure, which
+  may have the same problem (not tested).
 
 ## 0.3.0 (2026-12-23)
 

@@ -51,8 +51,8 @@ Written by `tools/build_bundle.py`; one in every bundle, the newest one in the s
 | `ctx` | 32768 | total context in tokens, shared by all slots |
 | `parallel` | 4 | requests processed at the same time |
 | `sleep_idle_seconds` | 300 | unload the model after this much idle time (-1 = never) |
-| `min_free_vram_mib` | 2500 | free graphics memory needed to use an NVIDIA GPU with CUDA |
-| `min_free_vram_mib_vulkan` | 3500 | the same for Vulkan, which needs about 1 GB more. On NVIDIA cards the free memory is checked with `nvidia-smi`, because Vulkan can report memory that other programs hold as free |
+| `min_free_vram_mib` | 2500 | free graphics memory needed to use an NVIDIA GPU with CUDA. On NVIDIA cards the free memory is checked with `nvidia-smi`, because CUDA and Vulkan can miss memory that other programs hold |
+| `min_free_vram_mib_vulkan` | 3500 | the same for Vulkan, which needs about 1 GB more |
 | `draft_n_max` | 2 | tokens drafted by the speed add-on per step (2 is a good value for most cards; 3 is faster for code and JSON on a fast GPU, 1 on a 4 GB card) |
 | `swa_full` | false | keep the full sliding-window cache: about 0.4 GB more graphics memory at 32k context |
 | `no_draft_on_cpu` | false | switch the speed add-on off on CPU |
