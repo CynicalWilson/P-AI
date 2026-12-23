@@ -39,7 +39,7 @@ Written by `tools/build_bundle.py`; one in every bundle, the newest one in the s
     {"id": "gemma-4-e2b-it-qat-mtp-q4_0", "role": "draft", "file": "gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf",
      "size": 59236000, "sha256": "…", "url": "https://huggingface.co/xbill9/gemma-4-E2B-it-qat-assistant-q4_0-exact-gguf/resolve/main/gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf"}
   ],
-  "server": {"ctx": 32768, "parallel": 4, "sleep_idle_seconds": 300, "min_free_vram_mib": 2500,
+  "server": {"ctx": 32768, "parallel": 4, "sleep_idle_seconds": 300, "min_free_vram_mib": 2500, "min_free_vram_mib_vulkan": 3500,
              "draft_n_max": 2, "alias": "gemma-4-e2b"}
 }
 ```
@@ -51,7 +51,8 @@ Written by `tools/build_bundle.py`; one in every bundle, the newest one in the s
 | `ctx` | 32768 | total context in tokens, shared by all slots |
 | `parallel` | 4 | requests processed at the same time |
 | `sleep_idle_seconds` | 300 | unload the model after this much idle time (-1 = never) |
-| `min_free_vram_mib` | 2500 | free graphics memory needed to use a GPU |
+| `min_free_vram_mib` | 2500 | free graphics memory needed to use an NVIDIA GPU with CUDA |
+| `min_free_vram_mib_vulkan` | 3500 | the same for Vulkan, which needs about 1 GB more |
 | `draft_n_max` | 2 | tokens drafted by the speed add-on per step (2 is a good value for most cards; 3 is faster for code and JSON on a fast GPU, 1 on a 4 GB card) |
 | `swa_full` | false | keep the full sliding-window cache: about 0.4 GB more graphics memory at 32k context |
 | `no_draft_on_cpu` | false | switch the speed add-on off on CPU |

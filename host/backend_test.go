@@ -17,3 +17,10 @@ func TestServerArgsSWAFull(t *testing.T) {
 		t.Fatal("swa_full: true must add --swa-full")
 	}
 }
+
+func TestMinFreeVRAMPerBackend(t *testing.T) {
+	s := defaultServer(ServerConfig{})
+	if s.minFree("cuda") != 2500 || s.minFree("vulkan") != 3500 {
+		t.Fatalf("got cuda %d, vulkan %d", s.minFree("cuda"), s.minFree("vulkan"))
+	}
+}

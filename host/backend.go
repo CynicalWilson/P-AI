@@ -109,8 +109,8 @@ func chooseIn(p *Package, rt string, skip map[string]bool) (*Choice, []string, e
 			notes = append(notes, b+": no discrete GPU")
 			continue
 		}
-		if best.FreeMiB < p.Server.MinFreeVRAMMiB && force != b {
-			notes = append(notes, fmt.Sprintf("%s: %s has %d MiB free, need %d", b, best.Name, best.FreeMiB, p.Server.MinFreeVRAMMiB))
+		if need := p.Server.minFree(b); best.FreeMiB < need && force != b {
+			notes = append(notes, fmt.Sprintf("%s: %s has %d MiB free, need %d", b, best.Name, best.FreeMiB, need))
 			continue
 		}
 		return &Choice{Backend: b, Dir: filepath.Dir(exe), Device: best,

@@ -53,7 +53,8 @@ type ServerConfig struct {
 	Ctx              int      `json:"ctx"`
 	Parallel         int      `json:"parallel"`
 	SleepIdleSeconds int      `json:"sleep_idle_seconds"`
-	MinFreeVRAMMiB   int      `json:"min_free_vram_mib"`
+	MinFreeVRAMMiB   int      `json:"min_free_vram_mib"`        // CUDA
+	MinFreeVulkanMiB int      `json:"min_free_vram_mib_vulkan"` // Vulkan needs about 1 GB more than CUDA
 	DraftNMax        int      `json:"draft_n_max"`
 	SWAFull          bool     `json:"swa_full"`
 	NoDraftOnCPU     bool     `json:"no_draft_on_cpu"`
@@ -82,6 +83,14 @@ type HostInfo struct {
 	StartedAt   string `json:"started_at"`
 }
 
+// minFree is the free graphics memory a GPU needs before the host picks it for this backend.
+func (s ServerConfig) minFree(backend string) int {
+	if backend == "vulkan" {
+		return s.MinFreeVulkanMiB
+	}
+	return s.MinFreeVRAMMiB
+}
+
 func defaultServer(s ServerConfig) ServerConfig {
 	if s.Ctx == 0 {
 		s.Ctx = 32768
@@ -94,6 +103,9 @@ func defaultServer(s ServerConfig) ServerConfig {
 	}
 	if s.MinFreeVRAMMiB == 0 {
 		s.MinFreeVRAMMiB = 2500
+	}
+	if s.MinFreeVulkanMiB == 0 {
+		s.MinFreeVulkanMiB = 3500
 	}
 	if s.DraftNMax == 0 {
 		s.DraftNMax = 2

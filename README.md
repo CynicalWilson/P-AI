@@ -84,7 +84,7 @@ detail. Follow the steps in order. Do not skip step 5.
 | The app runs on **Windows x64** | pai-host and the bundled llama.cpp runtime are Windows x64 builds only (v0.2.x). |
 | The app is Python 3.9+, C# (.NET 8, .NET Standard 2.1 / Unity 2021.2+), or anything that can start a process and send HTTP | These are the supported integration paths. |
 | About 4.5 GB of disk for the bundle on the developer machine | The model is 3.41 GB. |
-| Graphics: NVIDIA, AMD or Intel Arc with 2.5 GB free memory, or any CPU | No GPU still works, about 10x slower (31 tokens/s). |
+| Graphics: NVIDIA with 2.5 GB free memory, AMD or Intel Arc with 3.5 GB, or any CPU | No GPU still works, about 10x slower (31 tokens/s). |
 
 If the app is not on Windows, stop and tell the user: this version cannot run there.
 
@@ -267,11 +267,11 @@ More fixes: [docs/troubleshooting.md](docs/troubleshooting.md).
 
 | | CUDA | Vulkan | CPU (8 threads) |
 | --- | --- | --- | --- |
-| Generation speed | 369 tokens/s | 274 tokens/s | 31 tokens/s |
-| One NPC line (≈15 tokens) | 0.18 s | 0.21 s | 1.9 s |
-| `choose()` decision | 25–35 ms | 10–30 ms | 180 ms |
+| Generation speed | 406 tokens/s | 274 tokens/s | 31 tokens/s |
+| One NPC line (≈15 tokens) | 0.09 s | 0.21 s | 1.9 s |
+| `choose()` decision | 25–40 ms | 10–50 ms | 180 ms |
 | Invoice → JSON | 0.33 s | 0.34 s | 1.35 s |
-| Graphics memory (32k context) | 2.6 GB | 2.4 GB | 0 |
+| Graphics memory (32k context) | 2.1 GB | 3.1 GB | 0 |
 
 Details and method: [docs/performance.md](docs/performance.md).
 

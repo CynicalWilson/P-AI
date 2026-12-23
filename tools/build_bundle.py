@@ -42,7 +42,7 @@ MODELS = {  # role -> (id, default file name, download url, size, sha256)
 SKIP = {"llama-cli-impl.dll", "llama-bench-impl.dll", "llama-batched-bench-impl.dll", "llama-completion-impl.dll",
         "llama-perplexity-impl.dll", "llama-quantize-impl.dll", "llama-fit-params-impl.dll", "ggml-rpc-server.exe"}
 SERVER_DEFAULTS = {"ctx": 32768, "parallel": 4, "sleep_idle_seconds": 300, "min_free_vram_mib": 2500,
-                   "draft_n_max": 2, "alias": "gemma-4-e2b"}
+                   "min_free_vram_mib_vulkan": 3500, "draft_n_max": 2, "alias": "gemma-4-e2b"}
 
 
 def runtime_dir(backend):
